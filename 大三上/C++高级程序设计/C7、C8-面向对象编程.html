@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C7、C8-面向对象编程 · C++高级程序设计</title>
+  <style>
+:root{
+  --primary:#4f46e5;--primary-dark:#4338ca;--primary-soft:#eef2ff;--primary-soft-2:#f5f3ff;
+  --text:#172033;--muted:#667085;--light-muted:#98a2b3;--border:#e5e7eb;--bg:#f5f7fb;
+  --sidebar:#fff;--code-bg:#0f172a;--code-text:#e2e8f0;--radius:18px;
+  --shadow:0 14px 38px rgba(16,24,40,.08);--shadow-sm:0 6px 18px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+.reading-progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:100;background:linear-gradient(90deg,#6366f1,#a855f7,#ec4899);border-radius:0 3px 3px 0}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:306px;background:rgba(255,255,255,.96);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:60;backdrop-filter:blur(14px)}
+.brand{padding:22px 18px 14px;border-bottom:1px solid #f1f3f5}
+.brand a{display:flex;align-items:center;gap:12px;color:inherit}
+.brand a:hover{text-decoration:none}
+.brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;box-shadow:0 10px 20px rgba(79,70,229,.28);letter-spacing:-.5px}
+.brand strong{display:block;font-size:15.5px;line-height:1.35;color:#101828}
+.brand span{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.search-wrap{padding:14px 16px 8px}
+.search-box{position:relative}
+.search-box input{width:100%;border:1px solid var(--border);background:#f8fafc;border-radius:12px;padding:10px 12px 10px 36px;font-size:13px;color:var(--text);outline:none;transition:.2s}
+.search-box input:focus{border-color:#a5b4fc;background:#fff;box-shadow:0 0 0 4px rgba(79,70,229,.1)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--light-muted);font-size:14px}
+.toc{flex:1;overflow-y:auto;padding:4px 12px 18px;scrollbar-width:thin;scrollbar-color:#d0d5dd transparent}
+.toc::-webkit-scrollbar{width:6px}
+.toc::-webkit-scrollbar-thumb{background:#d0d5dd;border-radius:99px}
+.nav-section{margin-top:14px}
+.nav-section-title{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;margin-bottom:4px;color:#475467;font-size:12px;font-weight:800;letter-spacing:.08em}
+.nav-count{background:var(--primary-soft);color:var(--primary-dark);border-radius:999px;padding:1px 8px;font-size:11px;letter-spacing:0}
+.nav-list,.nav-children{list-style:none;margin:0;padding:0}
+.nav-children{margin:1px 0 7px 20px;padding-left:8px;border-left:1px dashed #d8dee9}
+.nav-row{display:flex;align-items:center;gap:7px;border-radius:11px;padding-right:6px;transition:background .18s}
+.nav-row:hover{background:#f1f5f9}
+.nav-doc.active>.nav-row{background:linear-gradient(90deg,var(--primary-soft),var(--primary-soft-2));box-shadow:inset 3px 0 0 var(--primary)}
+.nav-link{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 7px;color:#344054;font-size:13.5px;line-height:1.45}
+.nav-link:hover{text-decoration:none;color:var(--primary-dark)}
+.nav-index{flex:none;font-size:10.5px;font-weight:800;color:#98a2b3;font-variant-numeric:tabular-nums}
+.nav-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-doc.active .nav-link{color:var(--primary-dark);font-weight:700}
+.nav-doc.active .nav-index{color:var(--primary)}
+.nav-dot{flex:none;width:6px;height:6px;margin-left:11px;border-radius:50%;background:#cbd5e1}
+.nav-doc.active .nav-dot{background:var(--primary);box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+.nav-caret{flex:none;width:23px;height:23px;border:0;border-radius:7px;background:transparent;color:#98a2b3;cursor:pointer;font-size:12px;transition:transform .2s,background .2s}
+.nav-caret:hover{background:#e2e8f0;color:#475467}
+.nav-doc.collapsed>.nav-children{display:none}
+.nav-doc.collapsed>.nav-row .nav-caret{transform:rotate(-90deg)}
+.sidebar-footer{padding:13px 20px;border-top:1px solid #f1f3f5;color:var(--light-muted);font-size:12px}
+.main-wrap{margin-left:306px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:40;height:62px;background:rgba(255,255,255,.86);backdrop-filter:blur(16px);border-bottom:1px solid rgba(229,231,235,.9);display:flex;align-items:center;gap:13px;padding:0 30px}
+.menu-btn{display:none;width:38px;height:38px;border:1px solid var(--border);border-radius:11px;background:#fff;cursor:pointer;font-size:17px;color:#344054}
+.breadcrumb{min-width:0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb b{color:#344054;font-weight:700}
+.breadcrumb .sep{margin:0 8px;color:#cbd5e1}
+.source-link{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 13px;color:#475467;font-size:12.5px;box-shadow:var(--shadow-sm)}
+.source-link:hover{border-color:#c7d2fe;color:var(--primary-dark);text-decoration:none}
+.top-badge{margin-left:auto;border-radius:999px;background:var(--primary-soft);color:var(--primary-dark);padding:7px 13px;font-size:12.5px;font-weight:700}
+.content-wrap{width:100%;max-width:1080px;margin:0 auto;padding:30px clamp(18px,3.5vw,46px) 70px}
+.article-card{background:#fff;border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);padding:clamp(26px,4.5vw,58px)}
+.doc-kicker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;color:var(--primary-dark);font-size:12.5px;font-weight:800}
+.doc-kicker .kicker-pill{background:var(--primary-soft);border:1px solid #e0e7ff;border-radius:999px;padding:4px 10px}
+.doc-title{margin:0 0 26px;font-size:clamp(28px,4vw,40px);line-height:1.18;letter-spacing:-.025em;color:#101828;padding-bottom:18px;border-bottom:1px solid #eef0f3}
+.article-body{color:#263244;font-size:15.5px}
+.article-body> :first-child{margin-top:0}
+.article-body p{margin:.78em 0}
+.article-body h1,.article-body h2,.article-body h3,.article-body h4,.article-body h5{color:#101828;line-height:1.35;scroll-margin-top:92px}
+.article-body h1{font-size:1.72em;margin:1.5em 0 .65em}
+.article-body h2{font-size:1.42em;margin:1.65em 0 .62em;padding-bottom:.34em;border-bottom:1px solid #e8ecf1}
+.article-body h3{font-size:1.18em;margin:1.45em 0 .55em}
+.article-body h4{font-size:1.05em;margin:1.25em 0 .5em}
+.article-body ul,.article-body ol{padding-left:1.55em;margin:.75em 0}
+.article-body li{margin:.32em 0}
+.article-body a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c7d2fe}
+.article-body blockquote{margin:1em 0;padding:10px 16px;border-left:4px solid #a5b4fc;background:#f8fafc;color:#475467;border-radius:0 12px 12px 0}
+.article-body code{font-family:"Cascadia Code",Consolas,"SFMono-Regular","Courier New",monospace;font-size:.88em}
+.article-body :not(pre)>code{background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8;border-radius:6px;padding:.12em .42em;word-break:break-word}
+.article-body pre.codeblock{margin:14px 0 18px;padding:15px 17px;background:var(--code-bg);border:1px solid #1e293b;border-radius:14px;overflow-x:auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.article-body pre.codeblock code{color:var(--code-text);font-size:12.8px;line-height:1.65;white-space:pre;word-break:normal}
+.article-body pre.codeblock[data-lang]:before{content:attr(data-lang);display:block;margin-bottom:9px;color:#94a3b8;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.article-body table{width:100%;border-collapse:collapse;margin:15px 0 20px;font-size:13.5px;display:block;max-width:100%;overflow-x:auto;border-radius:12px}
+.article-body th,.article-body td{border:1px solid #d8dee9;padding:9px 11px;vertical-align:top;text-align:left}
+.article-body th{background:#f1f5f9;color:#1e293b;font-weight:800}
+.article-body tr:nth-child(even) td{background:#fafbfc}
+.article-body figure.doc-image{margin:18px 0;text-align:center}
+.article-body figure.doc-image img{max-width:100%;height:auto;border:1px solid #e2e8f0;border-radius:14px;box-shadow:var(--shadow-sm)}
+.article-body hr{border:0;border-top:1px solid #e2e8f0;margin:24px 0}
+.embedded-link,.unknown-card,.empty-notice{margin:14px 0;padding:12px 15px;border:1px solid #dbe3ef;border-left:4px solid var(--primary);background:#f8fafc;border-radius:12px;color:#475467}
+.unknown-card{border-left-color:#f59e0b;background:#fffbeb}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:38px;padding-top:26px;border-top:1px solid #eef0f3}
+.pager a{display:block;border:1px solid var(--border);border-radius:15px;padding:14px 16px;background:#fff;color:inherit;transition:.2s;box-shadow:var(--shadow-sm)}
+.pager a:hover{border-color:#c7d2fe;transform:translateY(-2px);box-shadow:0 12px 24px rgba(79,70,229,.12);text-decoration:none}
+.pager .next{text-align:right}
+.pager .dir{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.pager .ttl{display:block;font-weight:800;color:#1e293b;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager .placeholder{visibility:hidden}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#4338ca 0%,#6d28d9 52%,#9333ea 100%);color:#fff;border-radius:26px;padding:clamp(30px,5vw,52px);box-shadow:0 24px 60px rgba(76,29,149,.28);margin-bottom:30px}
+.hero:after{content:"";position:absolute;right:-120px;top:-120px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero:before{content:"";position:absolute;right:80px;bottom:-160px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero>*{position:relative;z-index:1}
+.hero-badge{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.14em;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);padding:6px 11px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 12px;font-size:clamp(30px,5vw,46px);line-height:1.15;letter-spacing:-.03em}
+.hero p{margin:0;max-width:720px;color:rgba(255,255,255,.88);font-size:15.5px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:28px;margin:26px 0 28px}
+.hero-stats b{display:block;font-size:26px;line-height:1.1}
+.hero-stats span{font-size:12.5px;color:rgba(255,255,255,.78)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:11px 19px;font-weight:800;font-size:14px;transition:.2s}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn-primary{background:#fff;color:var(--primary-dark);box-shadow:0 10px 24px rgba(0,0,0,.16)}
+.btn-ghost{border:1px solid rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.1)}
+.home-section{margin-top:34px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 16px}
+.section-head h2{margin:0;font-size:23px;color:#101828;letter-spacing:-.01em}
+.section-head span{color:var(--muted);font-size:13px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:15px}
+.doc-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px;color:inherit;box-shadow:var(--shadow-sm);transition:.22s;min-height:178px}
+.doc-card:hover{text-decoration:none;transform:translateY(-4px);border-color:#c7d2fe;box-shadow:0 18px 34px rgba(16,24,40,.11)}
+.doc-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.doc-num{font-size:11px;font-weight:900;color:var(--primary-dark);background:var(--primary-soft);border-radius:999px;padding:4px 9px}
+.child-badge{font-size:11px;color:#7c3aed;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:999px;padding:3px 8px}
+.doc-card h3{margin:0 0 9px;font-size:16.5px;line-height:1.42;color:#101828}
+.doc-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.doc-card-foot{margin-top:auto;padding-top:14px;color:var(--primary);font-size:13px;font-weight:800}
+.sidebar-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:55}
+@media(max-width:1020px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease;box-shadow:var(--shadow)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-mask.show{display:block}
+  .main-wrap{margin-left:0}
+  .menu-btn{display:inline-grid;place-items:center}
+  .topbar{padding:0 16px}
+  .content-wrap{padding:20px 14px 48px}
+  .article-card{padding:25px 19px;border-radius:16px}
+  .source-link .source-text{display:none}
+  .pager{grid-template-columns:1fr}
+  .pager .next{text-align:left}
+}
+@media print{
+  .reading-progress,.sidebar,.topbar,.pager,.sidebar-mask{display:none!important}
+  .main-wrap{margin:0}
+  .content-wrap{max-width:none;padding:0}
+  .article-card{border:0;box-shadow:none;padding:0}
+  body{background:#fff}
+}
+
+.nav-credit{margin:-2px 10px 6px;color:#98a2b3;font-size:11.5px;line-height:1.55;letter-spacing:0}
+.credits-box{margin:0 0 30px;padding:18px 22px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:16px;box-shadow:var(--shadow-sm);color:#344054;font-size:14.5px;line-height:1.85}
+.credits-box .credits-title{display:block;margin-bottom:8px;color:var(--primary-dark);font-size:11.5px;font-weight:900;letter-spacing:.14em}
+.credits-box .credit-row{display:flex;gap:10px;align-items:baseline;margin-top:6px}
+.credits-box .credit-tag{flex:none;background:var(--primary-soft);color:var(--primary-dark);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.credits-box b{color:#101828}
+
+/* ---- list hierarchy (Yuque sibling lists with data-lake-indent) ---- */
+.article-body ul[data-lake-indent="1"],.article-body ol[data-lake-indent="1"]{margin-left:1.7em;margin-top:.2em}
+.article-body ul[data-lake-indent="2"],.article-body ol[data-lake-indent="2"]{margin-left:3.4em;margin-top:.2em}
+.article-body ul[data-lake-indent="3"],.article-body ol[data-lake-indent="3"]{margin-left:5.1em;margin-top:.2em}
+.article-body ul[data-lake-indent="4"],.article-body ol[data-lake-indent="4"]{margin-left:6.8em;margin-top:.2em}
+.article-body ul[data-lake-indent="1"]>li{list-style-type:circle}
+.article-body ul[data-lake-indent="2"]>li,.article-body ul[data-lake-indent="3"]>li,.article-body ul[data-lake-indent="4"]>li{list-style-type:square}
+.article-body ul[data-lake-indent]>li,.article-body ol[data-lake-indent]>li{color:#475467}
+/* ---- code block file name header ---- */
+.article-body pre.codeblock[data-file]:before{content:attr(data-file);text-transform:none;letter-spacing:.02em;color:#cbd5e1;font-family:"Cascadia Code",Consolas,"SFMono-Regular","Courier New",monospace;font-size:12px;padding-bottom:8px;margin-bottom:11px;border-bottom:1px solid rgba(148,163,184,.22)}
+
+/* ---- polish-v2 ---- */
+::selection{background:#ddd6fe;color:#1e1b4b}
+.article-body h2{position:relative;padding-left:16px}
+.article-body h2:before{content:"";position:absolute;left:0;top:.2em;bottom:.36em;width:4px;border-radius:999px;background:linear-gradient(180deg,#6366f1,#a855f7)}
+.article-body h3{padding-left:11px;border-left:3px solid #a5b4fc}
+.article-body h4{color:#1e293b}
+.article-body blockquote{position:relative;border:0;border-left:4px solid #a5b4fc;background:linear-gradient(90deg,#f5f3ff,#fbfaff);border-radius:0 14px 14px 0;padding:12px 18px}
+.article-body blockquote.answer-box{border-left-color:#10b981;background:linear-gradient(90deg,#ecfdf5,#f7fefb)}
+.article-body blockquote.answer-box>p:first-child{display:inline-block;margin:0 0 6px;background:#d1fae5;color:#047857;font-weight:800;border-radius:999px;padding:1px 12px;font-size:.92em;letter-spacing:.02em}
+.code-wrap{position:relative;margin:14px 0 18px}
+.article-body .code-wrap pre.codeblock{margin:0;padding-right:72px}
+.copy-btn{position:absolute;top:10px;right:10px;z-index:2;border:1px solid rgba(148,163,184,.3);background:rgba(30,41,59,.85);color:#cbd5e1;border-radius:8px;padding:3px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.6;transition:.18s}
+.copy-btn:hover{background:#1e293b;color:#fff;border-color:rgba(148,163,184,.55)}
+.copy-btn.copied{background:#059669;border-color:#059669;color:#fff}
+pre.codeblock::-webkit-scrollbar{height:8px}
+pre.codeblock::-webkit-scrollbar-thumb{background:#334155;border-radius:99px}
+pre.codeblock::-webkit-scrollbar-track{background:transparent}
+.article-body .table-wrap{margin:16px 0 22px;border:1px solid #dbe3ef;border-radius:14px;overflow-x:auto;background:#fff;box-shadow:var(--shadow-sm)}
+.article-body .table-wrap table{display:table;width:100%!important;min-width:360px;margin:0;border:0;border-radius:0;border-collapse:collapse;overflow:visible}
+.article-body .table-wrap th,.article-body .table-wrap td{border:0;border-right:1px solid #eef1f6;border-bottom:1px solid #e8ecf3;padding:10px 14px}
+.article-body .table-wrap tr> :last-child{border-right:0}
+.article-body .table-wrap tbody tr:last-child td{border-bottom:0}
+.article-body .table-wrap tbody tr:nth-child(even) td{background:#fafbff}
+.article-body .table-wrap tbody tr:hover td{background:#f4f6ff}
+.back-top{position:fixed;right:26px;bottom:28px;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:#fff;color:#4338ca;font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 26px rgba(16,24,40,.16);opacity:0;pointer-events:none;transform:translateY(8px);transition:.22s;z-index:70;padding:0}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+.back-top:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+@media print{.back-top{display:none}}
+@media(max-width:1020px){.back-top{right:16px;bottom:18px}}
+</style>
+</head>
+<body>
+  <div class="reading-progress" id="readingProgress"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <a href="index.html">
+        <div class="brand-mark">C++</div>
+        <div>
+          <strong>C++高级程序设计</strong>
+          <span>离线复习文档库 · 19 篇</span>
+        </div>
+      </a>
+    </div>
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input id="tocSearch" type="search" placeholder="搜索文档标题…" aria-label="搜索目录">
+      </div>
+    </div>
+    <nav class="toc" id="toc"><li class="nav-section"><div class="nav-section-title"><span>期末题复习</span><span class="nav-count">11</span></div><div class="nav-credit">23级 吴鹏均 整理</div><ul class="nav-list"><li class="nav-doc level-1 expanded" data-search="oop十问"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="OOP%E5%8D%81%E9%97%AE.html"><span class="nav-index">01</span><span class="nav-label">OOP十问</span></a></div></li><li class="nav-doc level-1 expanded" data-search="学长学姐的复习题集"><div class="nav-row"><button class="nav-caret" type="button" aria-label="折叠或展开子目录">▾</button><a class="nav-link" href="%E5%AD%A6%E9%95%BF%E5%AD%A6%E5%A7%90%E7%9A%84%E5%A4%8D%E4%B9%A0%E9%A2%98%E9%9B%86.html"><span class="nav-index">02</span><span class="nav-label">学长学姐的复习题集</span></a></div><ul class="nav-children"><li class="nav-doc level-2 expanded" data-search="复习题集2"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E5%A4%8D%E4%B9%A0%E9%A2%98%E9%9B%862.html"><span class="nav-index">03</span><span class="nav-label">复习题集2</span></a></div></li><li class="nav-doc level-2 expanded" data-search="复习题集1"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E5%A4%8D%E4%B9%A0%E9%A2%98%E9%9B%861.html"><span class="nav-index">04</span><span class="nav-label">复习题集1</span></a></div></li></ul></li><li class="nav-doc level-1 expanded" data-search="编程题"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E7%BC%96%E7%A8%8B%E9%A2%98.html"><span class="nav-index">05</span><span class="nav-label">编程题</span></a></div></li><li class="nav-doc level-1 expanded" data-search="程序理解题"><div class="nav-row"><button class="nav-caret" type="button" aria-label="折叠或展开子目录">▾</button><a class="nav-link" href="%E7%A8%8B%E5%BA%8F%E7%90%86%E8%A7%A3%E9%A2%98.html"><span class="nav-index">06</span><span class="nav-label">程序理解题</span></a></div><ul class="nav-children"><li class="nav-doc level-2 expanded" data-search="读程序补充题"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E8%AF%BB%E7%A8%8B%E5%BA%8F%E8%A1%A5%E5%85%85%E9%A2%98.html"><span class="nav-index">07</span><span class="nav-label">读程序补充题</span></a></div></li><li class="nav-doc level-2 expanded" data-search="2003"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="2003.html"><span class="nav-index">08</span><span class="nav-label">2003</span></a></div></li><li class="nav-doc level-2 expanded" data-search="2013"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="2013.html"><span class="nav-index">09</span><span class="nav-label">2013</span></a></div></li><li class="nav-doc level-2 expanded" data-search="2020"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="2020.html"><span class="nav-index">10</span><span class="nav-label">2020</span></a></div></li></ul></li><li class="nav-doc level-1 expanded" data-search="简答题"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E7%AE%80%E7%AD%94%E9%A2%98.html"><span class="nav-index">11</span><span class="nav-label">简答题</span></a></div></li></ul></li><li class="nav-section"><div class="nav-section-title"><span>知识点复习</span><span class="nav-count">8</span></div><div class="nav-credit">23级 潘佳滨 整理</div><ul class="nav-list"><li class="nav-doc level-1 expanded" data-search="c1、c2、c3"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C1%E3%80%81C2%E3%80%81C3.html"><span class="nav-index">12</span><span class="nav-label">C1、C2、C3</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c4-datatype2"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C4-DataType2.html"><span class="nav-index">13</span><span class="nav-label">C4-DataType2</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c5-pointerfunc"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C5-PointerFunc.html"><span class="nav-index">14</span><span class="nav-label">C5-PointerFunc</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c6-function"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C6-Function.html"><span class="nav-index">15</span><span class="nav-label">C6-Function</span></a></div></li><li class="nav-doc level-1 expanded active" data-search="c7、c8-面向对象编程"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C7%E3%80%81C8-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%BC%96%E7%A8%8B.html"><span class="nav-index">16</span><span class="nav-label">C7、C8-面向对象编程</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c9-继承"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C9-%E7%BB%A7%E6%89%BF.html"><span class="nav-index">17</span><span class="nav-label">C9-继承</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c10-多态、重载"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C10-%E5%A4%9A%E6%80%81%E3%80%81%E9%87%8D%E8%BD%BD.html"><span class="nav-index">18</span><span class="nav-label">C10-多态、重载</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c11-特殊操作符重载、模板"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C11-%E7%89%B9%E6%AE%8A%E6%93%8D%E4%BD%9C%E7%AC%A6%E9%87%8D%E8%BD%BD%E3%80%81%E6%A8%A1%E6%9D%BF.html"><span class="nav-index">19</span><span class="nav-label">C11-特殊操作符重载、模板</span></a></div></li></ul></li></nav>
+    <div class="sidebar-footer">按语雀知识库目录整理</div>
+  </aside>
+  <div class="sidebar-mask" id="sidebarMask"></div>
+  <div class="main-wrap">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="打开目录">☰</button>
+      <div class="breadcrumb"><a href="index.html">总目录</a><span class="sep">/</span><span>知识点复习</span><span class="sep">/</span><b>C7、C8-面向对象编程</b></div>
+      <a class="source-link" href="https://wpj-pjb-talk-it.yuque.com/org-wiki-wpj-pjb-talk-it-cboci0/sbzsss/wikhwyw49i8dpfgk" target="_blank" rel="noopener"><span class="source-text">语雀原文</span><span>↗</span></a>
+    </header>
+    <main class="content-wrap">
+      <article class="article-card">
+        <div class="doc-kicker"><span class="kicker-pill">知识点复习</span></div><h1 class="doc-title">C7、C8-面向对象编程</h1>
+        <div class="article-body"><h2 data-lake-id="QMDWH" id="QMDWH"><span data-lake-id="ue53e5dd8" id="ue53e5dd8">面向对象编程（OOP)</span></h2><p data-lake-id="u91e65a63" id="u91e65a63"><span data-lake-id="ubaba0ec0" id="ubaba0ec0">程序：由多个对象组成<br>对象：数据+操作<br>消息：通过函数调用传递消息<br>类：对象的模板<br>OOP还可以分为</span><strong><span data-lake-id="uc685c8ba" id="uc685c8ba">OO（面向对象）</span></strong><span data-lake-id="u950a3b09" id="u950a3b09">和</span><strong><span data-lake-id="ua7490c79" id="ua7490c79">OB（基于对象）</span></strong></p><h3 data-lake-id="g80Oa" id="g80Oa"><span data-lake-id="ua36e37e7" id="ua36e37e7">面向对象</span></h3><p data-lake-id="ufab04ea1" id="ufab04ea1"><span data-lake-id="u65611d99" id="u65611d99">支持四大特性：</span></p><ul list="u5ada6b7e"><li fid="u345e5c37" data-lake-id="u01efbfcf" id="u01efbfcf"><span data-lake-id="u9ad0a9d3" id="u9ad0a9d3">封装</span></li><li fid="u345e5c37" data-lake-id="uebb91f2c" id="uebb91f2c"><span data-lake-id="u584970fd" id="u584970fd">继承</span></li><li fid="u345e5c37" data-lake-id="u3838df4b" id="u3838df4b"><span data-lake-id="u3ed43938" id="u3ed43938">多态</span></li><li fid="u345e5c37" data-lake-id="u5e90e8c4" id="u5e90e8c4"><span data-lake-id="ub1565ab6" id="ub1565ab6">抽象</span></li></ul><h3 data-lake-id="gKJOk" id="gKJOk"><span data-lake-id="u4a2019d4" id="u4a2019d4">基于对象</span></h3><p data-lake-id="u4562efa5" id="u4562efa5"><span data-lake-id="ubafeee00" id="ubafeee00">没有继承（因而没有多态），典型的如Ada语言。</span></p><h2 data-lake-id="lf9kI" id="lf9kI"><span data-lake-id="ub8e8790b" id="ub8e8790b">成员函数隐含的this</span></h2><p data-lake-id="u9d11b747" id="u9d11b747"><span data-lake-id="u6db9d92e" id="u6db9d92e">你定义的成员函数如下</span></p><pre class="codeblock" data-lang="cpp"><code>// 成员函数定义（通常在 .cpp 文件中）
+bool Stack::push(int i) {
+    if (top == STACK_SIZE-1) {
+        cout &lt;&lt; "Stack is overflow.\n";
+        return false;
+    } else {
+        top++;
+        buffer[top] = i;
+        return true;
+    }
+}</code></pre><p data-lake-id="u568db90c" id="u568db90c"><span data-lake-id="uddf16177" id="uddf16177">但是实际上会有一个隐含的参数this，在底层会被编译器自动转换</span></p><pre class="codeblock" data-lang="cpp"><code>bool push(Stack * const this, int i) {
+    if (this-&gt;top == STACK_SIZE-1) {
+        cout &lt;&lt; "Stack is overflow.\n";
+        return false;
+    }
+    this-&gt;top++;
+    this-&gt;buffer[this-&gt;top] = i;
+    return true;
+}</code></pre><p data-lake-id="ue1cba24d" id="ue1cba24d"><br></p><blockquote data-lake-id="u067a401f" id="u067a401f"><p data-lake-id="u95973e68" id="u95973e68"><span data-lake-id="u3bcb8d06" id="u3bcb8d06">定义：为变量分配资源，为函数提供实现，为类提供具体结构<br></span><span data-lake-id="u1d1fd526" id="u1d1fd526">声明：让编译器知道有这个变量或者函数。<br></span><span data-lake-id="u4265e972" id="u4265e972">初始化：给刚定义的对象赋予初值（一定是与定义一起进行），初始化不算赋值</span></p></blockquote><p data-lake-id="u3597a28d" id="u3597a28d"><span data-lake-id="ufafade2c" id="ufafade2c">例如：<br></span><span data-lake-id="u65448ec7" id="u65448ec7">Stack.h</span></p><pre class="codeblock" data-lang="cpp"><code>#ifndef STACK_H //防止重复引入，如果在多个源文件中引入不会出问题吗？
+#define STACK_H
+
+class Stack {
+private:
+    int top;
+    static int tmp;
+    static const int SIZE = 100;//const可以在类内定义，在C6有介绍（即使不是static也可以直接在类内声明并定义）
+    int buffer[SIZE];
+public:
+    Stack();
+    bool push(int i);   // 声明
+    bool pop(int&amp; i);   // 声明
+};
+
+#endif</code></pre><pre class="codeblock" data-lang="cpp" data-file="Stack.cpp"><code>#include "Stack.h"
+#include &lt;iostream&gt;
+
+Stack::Stack() : top(-1) {} //定义构造函数
+
+bool Stack::push(int i) {
+    if (top == SIZE - 1) {
+        std::cout &lt;&lt; "Stack overflow\n";
+        return false;
+    }
+    buffer[++top] = i;
+    return true;
+}
+
+bool Stack::pop(int&amp; i) {
+    if (top == -1) {
+        std::cout &lt;&lt; "Stack empty\n";
+        return false;
+    }
+    i = buffer[top--];
+    return true;
+}</code></pre><p data-lake-id="u4f770e6a" id="u4f770e6a"><span data-lake-id="ue5d93d90" id="ue5d93d90">每个cpp源文件被看作一个独立的编译单元，类的定义允许在不同编译单元中出现，但所有定义必须完全相同。（所以头文件引入类，在多个编译单元内定义类没问题，头文件里有变量时多次引入就会造成</span><strong><span data-lake-id="uaec04e51" id="uaec04e51">重复定义</span></strong><span data-lake-id="u05044a77" id="u05044a77">错误了）</span></p><h2 data-lake-id="wTvIL" id="wTvIL"><span data-lake-id="u386cca20" id="u386cca20">在类中定义的函数会被内联</span></h2><pre class="codeblock" data-lang="cpp" data-file="a.h"><code>#ifndef TDATE_H
+#define TDATE_H
+
+class TDate {
+public:
+    void SetDate(int y, int m, int d) {
+        year = y; month = m; day = d;
+    }
+    bool IsLeapYear() const {  // 建议加 const
+        return (year % 4 == 0 &amp;&amp; year % 100 != 0) || (year % 400 == 0);
+    }
+private:
+    int year, month, day;
+};
+
+#endif</code></pre><p data-lake-id="u506ab356" id="u506ab356"><span data-lake-id="uf419a42b" id="uf419a42b">如果这么写，类内定义的函数默认为 inline，编译器尝试将其“展开”以提高性能。但不是强制内联，最终由</span><strong><span data-lake-id="u22a38c45" id="u22a38c45">编译器决定</span></strong><span data-lake-id="u56318a10" id="u56318a10">。</span></p><p data-lake-id="u62ee1c24" id="u62ee1c24"><span data-lake-id="u95d947b2" id="u95d947b2">这里还有两个核心概念：</span></p><ol list="u94a539fc"><li fid="ua3de7f36" data-lake-id="u95069c2e" id="u95069c2e"><span data-lake-id="u9c001b5f" id="u9c001b5f">ADT（Abstract Data Type，抽象数据类型）:只暴露接口，隐藏实现</span></li><li fid="ua3de7f36" data-lake-id="u4f691949" id="u4f691949"><span data-lake-id="u3b1161f1" id="u3b1161f1">value(值语义）：对象的行为像 int、double 等基本类型一样：拷贝的是“值”，不是“地址”</span></li></ol><p data-lake-id="u35552f0d" id="u35552f0d"><br></p><table data-lake-id="WWzmT" id="WWzmT" margin="true" class="lake-table" style="width: 750px"><colgroup><col width="250"><col width="250"><col width="250"></colgroup><tbody><tr data-lake-id="ua29b52a6" id="ua29b52a6"><td data-lake-id="u790c2d7f" id="u790c2d7f"><p data-lake-id="u26d790ac" id="u26d790ac"><span data-lake-id="ub2728449" id="ub2728449">类型</span></p></td><td data-lake-id="u64c8448d" id="u64c8448d"><p data-lake-id="udc9fe34b" id="udc9fe34b"><span data-lake-id="u1d9dae67" id="u1d9dae67">示例</span></p></td><td data-lake-id="u451f849f" id="u451f849f"><p data-lake-id="ue71a519a" id="ue71a519a"><span data-lake-id="u60d544a7" id="u60d544a7">行为</span></p></td></tr><tr data-lake-id="u292b1f4a" id="u292b1f4a"><td data-lake-id="uf389b8af" id="uf389b8af"><p data-lake-id="u438f00ba" id="u438f00ba"><span data-lake-id="ud28b754c" id="ud28b754c">值语义</span></p></td><td data-lake-id="u98964c71" id="u98964c71"><p data-lake-id="u6a6d085f" id="u6a6d085f"><code data-lake-id="ufbdbf07a" id="ufbdbf07a"><span data-lake-id="u7fdd13ab" id="u7fdd13ab">int a = 5; int b = a;</span></code></p></td><td data-lake-id="udddcd42d" id="udddcd42d"><p data-lake-id="u1b5faac0" id="u1b5faac0"><code data-lake-id="ue0e582d0" id="ue0e582d0"><span data-lake-id="uc7beb6cf" id="uc7beb6cf">b</span></code><span data-lake-id="u37668f9c" id="u37668f9c"> 是 </span><code data-lake-id="uf5074805" id="uf5074805"><span data-lake-id="uaa0eeb0b" id="uaa0eeb0b">a</span></code><span data-lake-id="u5af3fd24" id="u5af3fd24"> 的独立副本，改 </span><code data-lake-id="u5aa45667" id="u5aa45667"><span data-lake-id="ud5c62d6d" id="ud5c62d6d">b</span></code><span data-lake-id="u4cb32fdf" id="u4cb32fdf"> 不影响 </span><code data-lake-id="ub2103f22" id="ub2103f22"><span data-lake-id="u9ec6d550" id="u9ec6d550">a</span></code></p></td></tr><tr data-lake-id="ud12b3b49" id="ud12b3b49"><td data-lake-id="u819ca371" id="u819ca371"><p data-lake-id="u8c6231cd" id="u8c6231cd"><span data-lake-id="u54526d81" id="u54526d81">引用语义</span></p></td><td data-lake-id="ue3ca2bb8" id="ue3ca2bb8"><p data-lake-id="u5447ff73" id="u5447ff73"><code data-lake-id="u52df64f8" id="u52df64f8"><span data-lake-id="u7490ffc2" id="u7490ffc2">int* p = &amp;a; int* q = p;</span></code></p></td><td data-lake-id="ua753c631" id="ua753c631"><p data-lake-id="u8bb06c22" id="u8bb06c22"><code data-lake-id="u5e83cfe2" id="u5e83cfe2"><span data-lake-id="uc87d6138" id="uc87d6138">q</span></code><span data-lake-id="u5c54c8d3" id="u5c54c8d3"> 和 </span><code data-lake-id="uefab433c" id="uefab433c"><span data-lake-id="ud45ffbe8" id="ud45ffbe8">p</span></code><span data-lake-id="ue2f985fd" id="ue2f985fd"> 指向同一个对象，改 </span><code data-lake-id="ucc73733c" id="ucc73733c"><span data-lake-id="uca383916" id="uca383916">*q</span></code><span data-lake-id="ua0bad86a" id="ua0bad86a"> 会影响 </span><code data-lake-id="u1f4eed6f" id="u1f4eed6f"><span data-lake-id="u98a5d134" id="u98a5d134">*p</span></code></p></td></tr></tbody></table><pre class="codeblock" data-lang="cpp"><code>TDate t1;
+t1.SetDate(2025, 1, 1);
+
+TDate t2 = t1;   // 拷贝构造：t2 是 t1 的副本
+t2.SetDate(2026, 1, 1);
+
+// 此时：
+// t1 仍是 2025-01-01
+// t2 是 2026-01-01
+// 两者互不影响！</code></pre><p data-lake-id="u2ef6a32e" id="u2ef6a32e"><span data-lake-id="u7006c4c2" id="u7006c4c2">这一点与Java相反</span></p><h2 data-lake-id="GhpGX" id="GhpGX"><span data-lake-id="ucad996c4" id="ucad996c4">模块(.cppm)——一种比头文件更好的实现</span></h2><p data-lake-id="ucebf1e78" id="ucebf1e78"><span data-lake-id="u312ec7ce" id="u312ec7ce">示例：</span></p><pre class="codeblock" data-lang="cpp"><code>// foo.cppm —— 模块接口文件
+export module M;                    // 定义模块 M
+import K;                           // 导入另一个模块 K
+
+export int func(int x) {            // 导出函数
+    return 2 + square(x);           // 使用来自 K 的 square
+}</code></pre><pre class="codeblock" data-lang="cpp"><code>// foo2.cppm —— 模块 K 的接口文件
+export module K;                    // 定义模块 K
+export int square(int x) {          // 导出函数
+    return x * x;
+}</code></pre><pre class="codeblock" data-lang="cpp"><code>// bar.cpp —— 普通源文件，使用模块
+import M;                           // 导入模块 M
+import K;                           // 导入模块 K
+
+int main() {
+    square(2);                      // 使用 K 中的 square
+    func(5);                        // 使用 M 中的 func
+    return 0;
+}</code></pre><p data-lake-id="u8aa09769" id="u8aa09769"><span data-lake-id="ub0f946c0" id="ub0f946c0">为什么需要模块：</span></p><ul list="u2f04abaa"><li fid="u0ddd4279" data-lake-id="u690bf797" id="u690bf797"><span data-lake-id="u2399229b" id="u2399229b">头文件的include是全文本赋值粘贴，编译器必须反复解析头文件中的代码（如果在多个文件中引入）。	</span></li><li fid="u0ddd4279" data-lake-id="u65759ee8" id="u65759ee8"><span data-lake-id="uabc8b9c2" id="uabc8b9c2">而模块可以</span><strong><span data-lake-id="u8f743f54" id="u8f743f54" style="color: #DF2A3F">编译一次，多次使用</span></strong><span data-lake-id="u6fd129cc" id="u6fd129cc">，模块接口(.cppm)被编译成预编译模块(.pcm),其他文件import M时，只要直接读取.pcm（二进制格式)即可，无需重复解析源码。</span></li><li fid="u0ddd4279" data-lake-id="u922c835c" id="u922c835c"><span data-lake-id="uc6005990" id="uc6005990">头文件可能造成</span><strong><span data-lake-id="ud844b047" id="ud844b047">宏污染</span></strong><span data-lake-id="uf12d2ae3" id="uf12d2ae3">（#define），</span></li><li fid="u0ddd4279" data-lake-id="ufcac278d" id="ufcac278d"><span data-lake-id="u11a93b3b" id="u11a93b3b">而模块内部的宏不会泄漏到导入者。</span></li><li fid="u0ddd4279" data-lake-id="ufe6d33c1" id="ufe6d33c1"><span data-lake-id="u86fbbdf7" id="u86fbbdf7">头文件仍然可能暴露一些不想暴露的内容</span></li><li fid="u0ddd4279" data-lake-id="u23860b59" id="u23860b59"><span data-lake-id="u7f80141c" id="u7f80141c">模块文件只会暴露接口（export）的内容</span></li></ul><p data-lake-id="u4ac94ed7" id="u4ac94ed7"><span data-lake-id="u671fd6e5" id="u671fd6e5">模块的编译顺序：</span></p><ul list="ufb443500"><li fid="u49379011" data-lake-id="ue2745cc1" id="ue2745cc1"><span data-lake-id="ua5884c66" id="ua5884c66">构造依赖树，被依赖的一定要先编译（否则随意）。</span></li></ul><p data-lake-id="u5ba123ce" id="u5ba123ce"><span data-lake-id="u8b5f554f" id="u8b5f554f">模块中函数的声明和实现可以分开：</span></p><pre class="codeblock" data-lang="cpp"><code>// math.cppm —— 模块接口单元
+export module math;
+
+int internal_helper();           // 未导出的内部函数声明
+export int add(int a, int b);   // 导出的函数声明
+
+// math_impl.cpp —— 模块实现单元
+module math;  // 👈 声明这是 math 模块的实现部分
+
+// ✅ 可以直接使用接口中声明的 internal_helper 和 add
+int internal_helper() {
+    return 42;
+}
+
+int add(int a, int b) {
+    return a + b + internal_helper(); // 调用内部函数，没问题
+}</code></pre><h2 data-lake-id="c1u7M" id="c1u7M"><span data-lake-id="u8f4095d9" id="u8f4095d9">构造函数</span></h2><table data-lake-id="BfUt5" id="BfUt5" margin="true" class="lake-table" style="width: 750px"><colgroup><col width="375"><col width="375"></colgroup><tbody><tr data-lake-id="u67ba7bcf" id="u67ba7bcf"><td data-lake-id="uab6c4cc3" id="uab6c4cc3"><p data-lake-id="ua19e2ab1" id="ua19e2ab1"><span data-lake-id="u3e377c6b" id="u3e377c6b">特性</span></p></td><td data-lake-id="ubb2cae45" id="ubb2cae45"><p data-lake-id="u19643fc0" id="u19643fc0"><span data-lake-id="u191d5027" id="u191d5027">说明</span></p></td></tr><tr data-lake-id="u0cd8929e" id="u0cd8929e"><td data-lake-id="uf0240c5e" id="uf0240c5e"><p data-lake-id="uf6631252" id="uf6631252"><span data-lake-id="uc0599d4e" id="uc0599d4e">与类同名</span></p></td><td data-lake-id="u22370e67" id="u22370e67"><p data-lake-id="u4bfab719" id="u4bfab719"><span data-lake-id="u02c99930" id="u02c99930">函数名必须和类名一样（如 </span><code data-lake-id="ua3934e68" id="ua3934e68"><span data-lake-id="udf948d4b" id="udf948d4b">TDate::TDate()</span></code><span data-lake-id="u854d9986" id="u854d9986">）</span></p></td></tr><tr data-lake-id="ue7838dc6" id="ue7838dc6"><td data-lake-id="u5885afcf" id="u5885afcf"><p data-lake-id="u99c9130c" id="u99c9130c"><span data-lake-id="u533e5f50" id="u533e5f50">无返回类型</span></p></td><td data-lake-id="uc69c4e2f" id="uc69c4e2f"><p data-lake-id="u523d6f54" id="u523d6f54"><span data-lake-id="udca72e7a" id="udca72e7a">不写 </span><code data-lake-id="u5a681959" id="u5a681959"><span data-lake-id="u3d5062c2" id="u3d5062c2">void</span></code><span data-lake-id="ueb34431f" id="ueb34431f"> 或其他类型，连 </span><code data-lake-id="uf3158e99" id="uf3158e99"><span data-lake-id="u43ed0044" id="u43ed0044">return</span></code><span data-lake-id="ue43d4240" id="ue43d4240"> 都不能有</span></p></td></tr><tr data-lake-id="ued645e6f" id="ued645e6f"><td data-lake-id="uf5a13b88" id="uf5a13b88"><p data-lake-id="ud092b725" id="ud092b725"><span data-lake-id="u3d3b0c93" id="u3d3b0c93">自动调用</span></p></td><td data-lake-id="ue17fc8a8" id="ue17fc8a8"><p data-lake-id="ufd77e2e1" id="ufd77e2e1"><span data-lake-id="uc84d8399" id="uc84d8399">创建对象时由编译器自动调用，不能像普通函数那样手动调用</span></p></td></tr><tr data-lake-id="u358edb0a" id="u358edb0a"><td data-lake-id="u23b8a00d" id="u23b8a00d"><p data-lake-id="u506d0481" id="u506d0481"><span data-lake-id="u572e55ec" id="u572e55ec">可重载</span></p></td><td data-lake-id="ua1bc0db6" id="ua1bc0db6"><p data-lake-id="u036dfc34" id="u036dfc34"><span data-lake-id="u7471820b" id="u7471820b">可以有多个构造函数，只要参数列表不同</span></p></td></tr></tbody></table><p data-lake-id="u957845ec" id="u957845ec"><span data-lake-id="u890fa3b8" id="u890fa3b8">例：</span></p><pre class="codeblock" data-lang="cpp"><code>class TDate {
+public:
+    TDate();                        // 默认构造函数
+    TDate(int y, int m, int d);     // 带参构造函数
+    TDate(const TDate&amp; other);      // 拷贝构造函数
+};</code></pre><p data-lake-id="u58efaa34" id="u58efaa34"><span data-lake-id="u93380376" id="u93380376">（需要在源文件中具体定义）</span></p><p data-lake-id="u53a556af" id="u53a556af"><span data-lake-id="u4db362d2" id="u4db362d2">注意下，和java的构造函数不太一样，不需要用new，否则就是建在堆上。</span></p><pre class="codeblock" data-lang="cpp"><code>TDate t1;           // 调用默认构造函数
+TDate t2(2025,1,1); // 调用带参构造函数
+TDate t3 = t2;      // 调用拷贝构造函数</code></pre><ul list="uc63bdeae"><li fid="u62f3f964" data-lake-id="ufd98728a" id="ufd98728a"><span data-lake-id="u6e4890d2" id="u6e4890d2">一旦你定义了任意构造函数，编译器就不再提供默认构造函数和移动构造函数（拷贝构造、拷贝赋值仍然提供）！<br>  如果想保留默认构造函数，可以用如下两个方法。</span></li></ul><ul list="uc63bdeae" data-lake-indent="1"><li fid="u1ec5f08e" data-lake-id="u8ee9d3bd" id="u8ee9d3bd"><span data-lake-id="u32e3e931" id="u32e3e931">方法一：显式声明并定义</span></li></ul><pre class="codeblock" data-lang="cpp"><code>class TDate {
+public:
+    TDate() {}                    // 显式提供默认构造函数
+    TDate(int y, int m, int d) {  // 其他构造函数
+        year = y; month = m; day = d;
+    }
+};</code></pre><ul list="uc63bdeae" start="2" data-lake-indent="1"><li fid="u1ec5f08e" data-lake-id="u3624fae9" id="u3624fae9"><span data-lake-id="u8274c3ea" id="u8274c3ea">方法二：使用default</span></li></ul><pre class="codeblock" data-lang="cpp"><code>class TDate {
+public:
+    TDate() = default;            // 编译器生成默认行为
+    TDate(int y, int m, int d) {
+        year = y; month = m; day = d;
+    }
+};</code></pre><ul list="uc63bdeae" start="2"><li fid="u62f3f964" data-lake-id="u478d28e6" id="u478d28e6"><span data-lake-id="u4ffc67ae" id="u4ffc67ae">还可以用delete禁用默认构造函数</span></li></ul><pre class="codeblock" data-lang="cpp"><code>class TDate {
+public:
+    TDate() = delete;             // 禁止默认构造
+    TDate(int y, int m, int d);   // 只允许带参构造
+};</code></pre><ul list="uc63bdeae" start="3"><li fid="u62f3f964" data-lake-id="u310b8d5e" id="u310b8d5e"><span data-lake-id="uc0c69f68" id="uc0c69f68">可以将构造函数私有化（实现单件模式等等）</span></li></ul><pre class="codeblock" data-lang="cpp"><code>class singleton {
+protected:
+    singleton() {}
+    singleton(const singleton &amp;);
+public:
+    static singleton * instance() {
+        return m_instance == NULL ?
+               m_instance = new singleton : m_instance;
+    }
+    static void destroy() {
+        delete m_instance;
+        m_instance = NULL;
+    }
+private:
+    static singleton * m_instance;
+};
+
+singleton * singleton::m_instance = NULL;</code></pre><h3 data-lake-id="tnVOT" id="tnVOT"><span data-lake-id="u0893f373" id="u0893f373">成员初始化表——析构函数的补充</span></h3><p data-lake-id="u70c4ea57" id="u70c4ea57"><span data-lake-id="uedb727c2" id="uedb727c2">示例：一段错误的代码</span></p><pre class="codeblock" data-lang="cpp"><code>class CString {
+    char *p;
+    int size;
+
+public:
+    CString(int x) : size(x), p(new char[size]) { }
+};</code></pre><p data-lake-id="udacd0ece" id="udacd0ece"><span data-lake-id="ub7c7907f" id="ub7c7907f">成员初始化表的作用：</span></p><ul list="ue581552d"><li fid="u7cc799c9" data-lake-id="uf45a56e1" id="uf45a56e1"><span data-lake-id="ue133e081" id="ue133e081">构造函数的补充</span></li></ul><ul list="ue581552d" data-lake-indent="1"><li fid="u5b9533a7" data-lake-id="ub4c2db6f" id="ub4c2db6f"><span data-lake-id="uc745d498" id="uc745d498">构造函数体中的赋值是赋值操作</span></li><li fid="u5b9533a7" data-lake-id="u606ba42e" id="u606ba42e"><span data-lake-id="ub9998a89" id="ub9998a89">成员初始化表是初始化操作（不是赋值，可以用于const成员和引用成员的初始化）</span></li><li fid="u5b9533a7" data-lake-id="u6a5c7fac" id="u6a5c7fac"><span data-lake-id="u4ef502c4" id="u4ef502c4">初始化比默认构造+赋值更高效，可以加快运行时效率</span></li></ul><p data-lake-id="uf05a665a" id="uf05a665a"><span data-lake-id="u6e7ea445" id="u6e7ea445">成员初始化表的执行：</span></p><ul list="uf7f63e41"><li fid="ucd2c0baf" data-lake-id="uc58250c3" id="uc58250c3"><span data-lake-id="ub2a0d36c" id="ub2a0d36c">执行时机：先于构造函数构造体，与变量定义一起</span></li><li fid="ucd2c0baf" data-lake-id="uba460c9b" id="uba460c9b"><span data-lake-id="uea0c0940" id="uea0c0940">初始化顺序：按类中成员声明的顺序进行初始化，而不是在初始化表中的顺序！！</span></li></ul><p data-lake-id="u44e36471" id="u44e36471"><span data-lake-id="uceec44b9" id="uceec44b9">什么时候用成员初始化表：</span></p><ul list="udf2db8d3"><li fid="u73c382fb" data-lake-id="uca265221" id="uca265221"><span data-lake-id="ue16181d3" id="ue16181d3">const和引用成员（必须在创建时绑定），初始化表是唯一选择</span></li><li fid="u73c382fb" data-lake-id="u8c8785db" id="u8c8785db"><span data-lake-id="u92f8fb13" id="u92f8fb13">一般情况，效率更高可以使用</span></li><li fid="u73c382fb" data-lake-id="ubdf016ff" id="ubdf016ff"><span data-lake-id="u1d4ae311" id="u1d4ae311">数据成员太多时，别用，可维护性太低</span></li></ul><p data-lake-id="ud352f77d" id="ud352f77d"><span data-lake-id="u7d506e91" id="u7d506e91">其他的初始化方法：</span></p><ol list="u036d665b"><li fid="u08485987" data-lake-id="uc5741215" id="uc5741215"><span data-lake-id="ubb0c41ba" id="ubb0c41ba">就地成员初值（会被成员初始化表覆盖）<br></span><span data-lake-id="ua73fc96c" id="ua73fc96c">例如：</span></li></ol><pre class="codeblock" data-lang="cpp"><code>struct S {
+    int x = 0;   // ← 就地初始化
+    S() : x(42) { } // 成员初始化表可以覆盖
+};</code></pre><ol list="u036d665b" start="2"><li fid="u08485987" data-lake-id="u11190cd8" id="u11190cd8"><span data-lake-id="ude51bbab" id="ude51bbab">统一初始化</span></li></ol><pre class="codeblock" data-lang="cpp"><code>int x{0};                          // 标量
+std::vector&lt;int&gt; v{1, 2};          // 容器
+S s{1, "abc"};                     // 聚合或匹配构造</code></pre><pre class="codeblock" data-lang="cpp"><code>double d = 3.14;
+
+int a(d);     // ✅ 允许（传统语法），但会静默截断 → 3
+int b = d;    // ✅ 允许（传统语法），同样截断
+int c{d};     // ❌ 编译错误！窄化检查阻止</code></pre><ul list="u036d665b" data-lake-indent="1"><li fid="uc5735b27" data-lake-id="u67262637" id="u67262637"><span data-lake-id="uce7b691a" id="uce7b691a">用</span><code data-lake-id="u4063a7e2" id="u4063a7e2"><span data-lake-id="u6c33461e" id="u6c33461e">{}</span></code><span data-lake-id="ud4dda995" id="ud4dda995">进行初始化，适用于几乎所有类型</span></li><li fid="uc5735b27" data-lake-id="u9564fb7c" id="u9564fb7c"><span data-lake-id="u9afe138a" id="u9afe138a">统一了标量、容器、类的初始化语法</span></li><li fid="uc5735b27" data-lake-id="u315a8915" id="u315a8915"><span data-lake-id="u1129d2a3" id="u1129d2a3">非常重要的一点：会进行</span><strong><span data-lake-id="u50a5119b" id="u50a5119b" style="color: #DF2A3F">窄化检查</span></strong></li></ul><h2 data-lake-id="YeXt5" id="YeXt5"><span data-lake-id="u5946e224" id="u5946e224">析构函数</span></h2><ul list="u641ca1b1"><li fid="u9b8e4c15" data-lake-id="u46ae3341" id="u46ae3341"><span data-lake-id="u26d6a648" id="u26d6a648">~&lt;类名&gt;() </span></li><li fid="u9b8e4c15" data-lake-id="ufed03b22" id="ufed03b22"><span data-lake-id="u42dd1fc6" id="u42dd1fc6">对象消亡时,系统自动调用</span></li><li fid="u9b8e4c15" data-lake-id="u02af2725" id="u02af2725"><span data-lake-id="ud185e4d5" id="ud185e4d5">public，可定义为private</span></li></ul><h3 data-lake-id="HJOVD" id="HJOVD"><span data-lake-id="u9ea2369f" id="u9ea2369f">例子：</span></h3><pre class="codeblock" data-lang="cpp"><code>class A {
+public:
+    A();              // 构造函数
+    ~A();             // 析构函数 ← 注意波浪线 ~
+private:
+    // ...
+};</code></pre><h3 data-lake-id="yo8q0" id="yo8q0"><span data-lake-id="ua23bb693" id="ua23bb693">析构函数的作用，用来释放对象持有的“外部资源”</span></h3><p data-lake-id="ue703463a" id="ue703463a"><span data-lake-id="ufdaa7bd9" id="ufdaa7bd9">例如：new出来的堆上资源</span></p><pre class="codeblock" data-lang="cpp"><code>class A {
+private:
+    int* data;
+    //如果是int data[100];  栈上数组，作为对象的一部分，就不需要额外写析构函数，用默认的即可
+public:
+    A() {
+        data = new int[100];  // 分配内存
+    }
+    ~A() {                    // 析构函数
+        delete[] data;        // 释放内存
+    }
+};</code></pre><h3 data-lake-id="hOPNK" id="hOPNK"><span data-lake-id="u9a6358a0" id="u9a6358a0">析构函数的调用时机</span></h3><table data-lake-id="iI9ge" id="iI9ge" margin="true" class="lake-table" style="width: 750px"><colgroup><col width="250"><col width="250"><col width="250"></colgroup><tbody><tr data-lake-id="u140a263b" id="u140a263b"><td data-lake-id="u0da5dd33" id="u0da5dd33"><p data-lake-id="u1fe4b041" id="u1fe4b041"><span data-lake-id="ua4f10aa3" id="ua4f10aa3">场景</span></p></td><td data-lake-id="u99eb378b" id="u99eb378b"><p data-lake-id="u7ef57a27" id="u7ef57a27"><span data-lake-id="ud0528a7c" id="ud0528a7c">是否调用析构函数？</span></p></td><td data-lake-id="u04e7d2a2" id="u04e7d2a2"><p data-lake-id="u490c9e6c" id="u490c9e6c"><span data-lake-id="ud6b98a52" id="ud6b98a52">说明</span></p></td></tr><tr data-lake-id="u52cca81b" id="u52cca81b"><td data-lake-id="ubaf6cb4f" id="ubaf6cb4f"><p data-lake-id="udd3f800b" id="udd3f800b"><span data-lake-id="uf881d0ad" id="uf881d0ad">局部对象离开作用域</span></p></td><td data-lake-id="uad9853f1" id="uad9853f1"><p data-lake-id="u49609d21" id="u49609d21"><span data-lake-id="u3d508a49" id="u3d508a49">✅</span><span data-lake-id="ub4f15504" id="ub4f15504"> 是</span></p></td><td data-lake-id="u458a1810" id="u458a1810"><p data-lake-id="u50b14ad8" id="u50b14ad8"><span data-lake-id="ub3316afa" id="ub3316afa">如 </span><code data-lake-id="ub36a83b1" id="ub36a83b1"><span data-lake-id="u7a25bb8f" id="u7a25bb8f">main()</span></code><span data-lake-id="u812c97e4" id="u812c97e4"> 中的 </span><code data-lake-id="u2e25ef95" id="u2e25ef95"><span data-lake-id="uee2bf382" id="uee2bf382">A a;</span></code></p></td></tr><tr data-lake-id="u04b393a9" id="u04b393a9"><td data-lake-id="ua1de2fdb" id="ua1de2fdb"><p data-lake-id="ufd4296c3" id="ufd4296c3"><span data-lake-id="u8574a39e" id="u8574a39e">全局对象程序结束</span></p></td><td data-lake-id="uc58b0b00" id="uc58b0b00"><p data-lake-id="u9ab3fbc3" id="u9ab3fbc3"><span data-lake-id="ue1ef62d6" id="ue1ef62d6">✅</span><span data-lake-id="u7f50eeb0" id="u7f50eeb0"> 是</span></p></td><td data-lake-id="u58235691" id="u58235691"><p data-lake-id="u2ad422f8" id="u2ad422f8"><span data-lake-id="ufb2832df" id="ufb2832df">在 </span><code data-lake-id="u9685a8d1" id="u9685a8d1"><span data-lake-id="uca24f3d4" id="uca24f3d4">main()</span></code><span data-lake-id="u4e6bdba5" id="u4e6bdba5"> 返回前调用</span></p></td></tr><tr data-lake-id="u37d2469b" id="u37d2469b"><td data-lake-id="u8f6f61c0" id="u8f6f61c0"><p data-lake-id="u00d05cf7" id="u00d05cf7"><span data-lake-id="uec0d476b" id="uec0d476b">动态对象 </span><code data-lake-id="u76170306" id="u76170306"><span data-lake-id="u4bafabd6" id="u4bafabd6">delete p;</span></code></p></td><td data-lake-id="u42bfce8e" id="u42bfce8e"><p data-lake-id="u9127c678" id="u9127c678"><span data-lake-id="ue45ca56f" id="ue45ca56f">✅</span><span data-lake-id="uc300479a" id="uc300479a"> 是</span></p></td><td data-lake-id="u6039efc1" id="u6039efc1"><p data-lake-id="u43beb02f" id="u43beb02f"><span data-lake-id="ud82bd716" id="ud82bd716">手动删除时调用</span></p></td></tr><tr data-lake-id="ud8cdfd45" id="ud8cdfd45"><td data-lake-id="ue15039a7" id="ue15039a7"><p data-lake-id="u89e6cc8a" id="u89e6cc8a"><span data-lake-id="ue11b51d6" id="ue11b51d6">指针指向的对象未释放</span></p></td><td data-lake-id="uf3f24325" id="uf3f24325"><p data-lake-id="u373b9d20" id="u373b9d20"><span data-lake-id="ue30d585e" id="ue30d585e">❌</span><span data-lake-id="u3af8591b" id="u3af8591b"> 否</span></p></td><td data-lake-id="ua7146170" id="ua7146170"><p data-lake-id="u0a4bf6c1" id="u0a4bf6c1"><span data-lake-id="ub9b81bab" id="ub9b81bab">只有 </span><code data-lake-id="u94ad7a45" id="u94ad7a45"><span data-lake-id="ud67ade4a" id="ud67ade4a">delete</span></code><span data-lake-id="u11f0a8bc" id="u11f0a8bc"> 才会触发</span></p></td></tr></tbody></table><p data-lake-id="u171cf2f0" id="u171cf2f0"><span data-lake-id="u7c158d84" id="u7c158d84">最后一点需要额外注意：<br></span><span data-lake-id="uebdd819c" id="uebdd819c">new出来的对象一定要手动delete,栈上对象要不要手动delete？一定不能！！！delete只能用于指针，释放指针指向的对象。</span></p><pre class="codeblock" data-lang="cpp"><code>A* p = new A;  // 创建对象
+// ...
+delete p;      // 删除对象 → 调用 ~A()，一定要手动释放</code></pre><h3 data-lake-id="Ar9YW" id="Ar9YW"><span data-lake-id="u018e0618" id="u018e0618">析构函数可以置为private，就不能在外界用delete了</span></h3><p data-lake-id="uf1afe55a" id="uf1afe55a"><span data-lake-id="u7c26cf52" id="u7c26cf52">例如如下例子</span></p><pre class="codeblock" data-lang="cpp"><code>class A {
+public:
+    void destroy() { delete this; }  // ← 在对象内部删除自己，但是这种写法不太好
+private:
+    ~A();  // 析构函数私有，防止外部直接 delete
+};
+
+int main() {
+    A* p = new A;
+    p-&gt;destroy();  // 调用 delete this
+    // 此时 p 指向的内存已被释放！但是p指针仍然指向原来那段空间
+}</code></pre><p data-lake-id="u30651333" id="u30651333"><span data-lake-id="u823fff92" id="u823fff92">推荐使用（更显眼一点，但是其实也没有本质上解决问题）</span></p><pre class="codeblock" data-lang="cpp"><code>class A {
+private:
+    ~A();  // 析构函数私有
+public:
+    static void free(A* p) {
+        delete p;  // 在类外部（但仍是类作用域内）执行 delete
+    }
+};
+
+int main() {
+    A* p = new A;
+    A::free(p);  // 明确释放
+}</code></pre><h3 data-lake-id="xdCaP" id="xdCaP"><span data-lake-id="u661fcfdd" id="u661fcfdd">GC vs RAII</span></h3><ul list="u874a0c04"><li fid="u849d19be" data-lake-id="u05880f1f" id="u05880f1f"><span data-lake-id="u7aa32bc3" id="u7aa32bc3">Java 的方式：GC（Garbage Collection）</span></li></ul><ul list="u874a0c04" data-lake-indent="1"><li fid="u8dceb46c" data-lake-id="u3531796a" id="u3531796a"><span data-lake-id="u43840d3d" id="u43840d3d">自动回收不再使用的对象</span></li><li fid="u8dceb46c" data-lake-id="u08986d69" id="u08986d69"><span data-lake-id="u1c01f94b" id="u1c01f94b">优点：程序员不用关心内存</span></li><li fid="u8dceb46c" data-lake-id="ud31a5737" id="ud31a5737"><span data-lake-id="u3031ab91" id="u3031ab91">缺点：性能开销大,无法精确控制释放时机；有些时候不能自动垃圾回收，比如与数据库的连接。</span></li></ul><ul list="u874a0c04" start="2"><li fid="u849d19be" data-lake-id="ue7102027" id="ue7102027"><span data-lake-id="ue9ee944b" id="ue9ee944b">C++ 的方式：RAII（Resource Acquisition Is Initialization）<br></span><span data-lake-id="u47e29d74" id="u47e29d74">资源获取即初始化 —— 资源的获取和释放绑定到对象的生命周期。</span></li></ul><p data-lake-id="ub3a5a983" id="ub3a5a983"><span data-lake-id="uc5ab1894" id="uc5ab1894">  对象存在 → 资源被持有；对象销毁 → 资源自动释放</span></p><ul list="u874a0c04" data-lake-indent="1"><li fid="u46a60342" data-lake-id="u3456e588" id="u3456e588"><span data-lake-id="u41a9de79" id="u41a9de79">在构造函数中获取资源</span></li><li fid="u46a60342" data-lake-id="uad70fae4" id="uad70fae4"><span data-lake-id="ufb3aba16" id="ufb3aba16">在析构函数中释放资源</span></li></ul><h2 data-lake-id="wFtOa" id="wFtOa"><span data-lake-id="u757955b0" id="u757955b0">拷贝构造函数——一种特殊的构造函数</span></h2><p data-lake-id="u5becd948" id="u5becd948"><span data-lake-id="ue610df24" id="ue610df24">例如</span></p><pre class="codeblock" data-lang="cpp"><code>class A {
+public:
+    A(const A&amp; a);  // ← 拷贝构造函数
+};</code></pre><p data-lake-id="ude3f777e" id="ude3f777e"><span data-lake-id="u792148e0" id="u792148e0">和一般的构造函数的区别是，多了一个参数。<br></span><span data-lake-id="u3cd56693" id="u3cd56693">深入理解一下const A&amp; a，上课老师讲过，引用一旦绑定就不会改变，那是不是我可以通过这个引用改变a的具体内容(不改变引用仍然是a的引用)。const的绑定遵从就近原则：</span></p><table data-lake-id="owJNV" id="owJNV" margin="true" class="lake-table" style="width: 748px"><colgroup><col width="187"><col width="187"><col width="187"><col width="187"></colgroup><tbody><tr data-lake-id="u32c27d24" id="u32c27d24"><td data-lake-id="ub8e6b5b7" id="ub8e6b5b7"><p data-lake-id="ubf20cc97" id="ubf20cc97"><span data-lake-id="ua51d2854" id="ua51d2854">声明</span></p></td><td data-lake-id="u9f975b14" id="u9f975b14"><p data-lake-id="u9047c5c0" id="u9047c5c0"><code data-lake-id="u5b34ffdb" id="u5b34ffdb"><span data-lake-id="u75234fc7" id="u75234fc7">const</span></code><span data-lake-id="u5e120ff1" id="u5e120ff1"> 修饰谁？</span></p></td><td data-lake-id="u88122b21" id="u88122b21"><p data-lake-id="ud54d3ada" id="ud54d3ada"><span data-lake-id="u244e447f" id="u244e447f">能否改指针/引用？</span></p></td><td data-lake-id="u08cbfb29" id="u08cbfb29"><p data-lake-id="u47ae34d4" id="u47ae34d4"><span data-lake-id="u459ba068" id="u459ba068">能否改指向的内容？</span></p></td></tr><tr data-lake-id="u949be6cf" id="u949be6cf"><td data-lake-id="u823e24c9" id="u823e24c9"><p data-lake-id="u2079ecfb" id="u2079ecfb"><code data-lake-id="ua05580da" id="ua05580da"><span data-lake-id="uf0b51067" id="uf0b51067">T* p</span></code></p></td><td data-lake-id="u1403f9b0" id="u1403f9b0"><p data-lake-id="ufdb327f2" id="ufdb327f2"><span data-lake-id="u685e164b" id="u685e164b">无 </span><code data-lake-id="u96f4973f" id="u96f4973f"><span data-lake-id="u5f40a3a7" id="u5f40a3a7">const</span></code></p></td><td data-lake-id="u37abb4df" id="u37abb4df"><p data-lake-id="u710a440c" id="u710a440c"><span data-lake-id="uc454e896" id="uc454e896">✅</span><span data-lake-id="u813ced8d" id="u813ced8d"> 能</span></p></td><td data-lake-id="uf705d07e" id="uf705d07e"><p data-lake-id="u21477e81" id="u21477e81"><span data-lake-id="u0f64049d" id="u0f64049d">✅</span><span data-lake-id="u4d5d51f1" id="u4d5d51f1"> 能</span></p></td></tr><tr data-lake-id="ufbcf4f7c" id="ufbcf4f7c"><td data-lake-id="u8547d7c8" id="u8547d7c8"><p data-lake-id="u4e08b98f" id="u4e08b98f"><code data-lake-id="uf6047c15" id="uf6047c15"><span data-lake-id="ue66aec9b" id="ue66aec9b">const T* p</span></code></p></td><td data-lake-id="u79f7180f" id="u79f7180f"><p data-lake-id="ufa0418ae" id="ufa0418ae"><code data-lake-id="ud84938d4" id="ud84938d4"><span data-lake-id="u5cd5644d" id="u5cd5644d">T</span></code><span data-lake-id="u70edf452" id="u70edf452">（内容）</span></p></td><td data-lake-id="u71592f85" id="u71592f85"><p data-lake-id="ub5b74e1b" id="ub5b74e1b"><span data-lake-id="u46710cc4" id="u46710cc4">✅</span><span data-lake-id="u91b29971" id="u91b29971"> 能</span></p></td><td data-lake-id="u6207840e" id="u6207840e"><p data-lake-id="uff37b465" id="uff37b465"><span data-lake-id="uaf5dc821" id="uaf5dc821">❌</span><span data-lake-id="u7c8e1b7c" id="u7c8e1b7c"> 不能</span></p></td></tr><tr data-lake-id="uac4d4cce" id="uac4d4cce"><td data-lake-id="ud4cba1eb" id="ud4cba1eb"><p data-lake-id="ufe878de9" id="ufe878de9"><code data-lake-id="ua916ee2f" id="ua916ee2f"><span data-lake-id="udfe253e1" id="udfe253e1">T* const p</span></code></p></td><td data-lake-id="ub3b538e2" id="ub3b538e2"><p data-lake-id="u3f8ee096" id="u3f8ee096"><span data-lake-id="u6c437b18" id="u6c437b18">指针本身</span></p></td><td data-lake-id="ua11939db" id="ua11939db"><p data-lake-id="u36a6d8ab" id="u36a6d8ab"><span data-lake-id="u0336d60d" id="u0336d60d">❌</span><span data-lake-id="u6b0ea305" id="u6b0ea305"> 不能</span></p></td><td data-lake-id="u6f93ed1b" id="u6f93ed1b"><p data-lake-id="ue3644957" id="ue3644957"><span data-lake-id="u505aaa96" id="u505aaa96">✅</span><span data-lake-id="ubc7989dd" id="ubc7989dd"> 能</span></p></td></tr><tr data-lake-id="u70e1fa67" id="u70e1fa67"><td data-lake-id="u9f9f7f79" id="u9f9f7f79"><p data-lake-id="u59dd7868" id="u59dd7868"><code data-lake-id="u99e72ee1" id="u99e72ee1"><span data-lake-id="u2a869a92" id="u2a869a92">const T* const p</span></code></p></td><td data-lake-id="u0113e96f" id="u0113e96f"><p data-lake-id="u2bfee726" id="u2bfee726"><span data-lake-id="ubb8bafac" id="ubb8bafac">两者都修饰</span></p></td><td data-lake-id="ubffa0af3" id="ubffa0af3"><p data-lake-id="u58ba5af0" id="u58ba5af0"><span data-lake-id="u1a7ccdee" id="u1a7ccdee">❌</span><span data-lake-id="ub02fdff1" id="ub02fdff1"> 不能</span></p></td><td data-lake-id="u8bb958fc" id="u8bb958fc"><p data-lake-id="ue628fcc3" id="ue628fcc3"><span data-lake-id="u4a2d6705" id="u4a2d6705">❌</span><span data-lake-id="ufc41bd9e" id="ufc41bd9e"> 不能</span></p></td></tr><tr data-lake-id="uef9eb0fd" id="uef9eb0fd"><td data-lake-id="u486095da" id="u486095da"><p data-lake-id="ub169879e" id="ub169879e"><code data-lake-id="u459d162c" id="u459d162c"><span data-lake-id="u1701d3a8" id="u1701d3a8">const T&amp; r</span></code></p></td><td data-lake-id="u5209c85a" id="u5209c85a"><p data-lake-id="ud19838ff" id="ud19838ff"><code data-lake-id="u17533d9f" id="u17533d9f"><span data-lake-id="ubd2d84bf" id="ubd2d84bf">T</span></code><span data-lake-id="udcbdc9e0" id="udcbdc9e0">（内容）</span></p></td><td data-lake-id="u7623e67c" id="u7623e67c"><p data-lake-id="u0574dacd" id="u0574dacd"><span data-lake-id="ue1e2ad4c" id="ue1e2ad4c">❌</span><span data-lake-id="u3a119f61" id="u3a119f61">（引用不可变）</span></p></td><td data-lake-id="ub7223be6" id="ub7223be6"><p data-lake-id="ue623b457" id="ue623b457"><span data-lake-id="u2eec46da" id="u2eec46da">❌</span><span data-lake-id="u340c28a8" id="u340c28a8"> 不能</span></p></td></tr></tbody></table><h3 data-lake-id="vYz3B" id="vYz3B"><span data-lake-id="u201d2e97" id="u201d2e97">拷贝构造函数的调用</span></h3><p data-lake-id="ueac4ad39" id="ueac4ad39"><span data-lake-id="u7b12e023" id="u7b12e023">简单的例子：</span></p><pre class="codeblock" data-lang="cpp"><code>A a;                // 调用默认构造函数 A()
+A b = a;            // ✅ 调用拷贝构造函数 A(const A&amp;)
+A c(a);             // ✅ 调用拷贝构造函数 A(const A&amp;)</code></pre><p data-lake-id="uaab79447" id="uaab79447"><span data-lake-id="u091d4189" id="u091d4189">函数调用：</span></p><pre class="codeblock" data-lang="cpp"><code>A f(A a) {          // 参数 a 是通过拷贝构造初始化的
+    return a;
+}
+
+int main() {
+    A obj;
+    f(obj);         // 调用 f 时，obj → a：✅ 调用拷贝构造函数
+}</code></pre><p data-lake-id="udfd5adc5" id="udfd5adc5"><span data-lake-id="u8343cbd1" id="u8343cbd1">调用了几次拷贝构造？<br></span><span data-lake-id="u3f7165d6" id="u3f7165d6">2次。一次传形参，一次是返回值（为什么返回值也需要一次拷贝构造，我明明没有接收返回值）</span></p><h2 data-lake-id="Hymmn" id="Hymmn"><span data-lake-id="uf25896fb" id="uf25896fb">默认拷贝构造函数</span></h2><p data-lake-id="u0feff7ba" id="u0feff7ba"><span data-lake-id="uffe18c99" id="uffe18c99">如果你没有显式定义拷贝构造函数，编译器会为你生成一个默认拷贝构造函数。</span></p><ul list="u45cc1ac1"><li fid="u616c981c" data-lake-id="uf80d949d" id="uf80d949d"><span data-lake-id="u198c8c2b" id="u198c8c2b">✅</span><span data-lake-id="ue2fb60f8" id="ue2fb60f8"> 它如何工作？</span></li></ul><ul list="u45cc1ac1" data-lake-indent="1"><li fid="ue594e0f2" data-lake-id="uba42a2df" id="uba42a2df"><span data-lake-id="uf58b4c53" id="uf58b4c53">成员逐个初始化（member-wise initialization）</span></li><li fid="ue594e0f2" data-lake-id="ud3ad08af" id="ud3ad08af"><span data-lake-id="u57292683" id="u57292683">对于每个非静态成员：</span></li></ul><ul list="u45cc1ac1" data-lake-indent="2"><li fid="ud089fa29" data-lake-id="u859d2dd7" id="u859d2dd7"><span data-lake-id="uc4c032a0" id="uc4c032a0">如果是基本类型（如 int, double），直接复制值</span></li><li fid="ud089fa29" data-lake-id="uc4ad9268" id="uc4ad9268"><span data-lake-id="uae098328" id="uae098328">如果是类类型，调用该类的拷贝构造函数（递归）</span></li></ul><p data-lake-id="u0c7780e4" id="u0c7780e4"><span data-lake-id="ub5b70b90" id="ub5b70b90">应该很好理解，就不举例了。</span></p><p data-lake-id="uf00d1083" id="uf00d1083"><span data-lake-id="uc645ef37" id="uc645ef37">那何时需要自定义构造函数</span></p><ul list="u74910127"><li fid="u606771c9" data-lake-id="u90c7db50" id="u90c7db50"><span data-lake-id="uc9bf469b" id="uc9bf469b">浅拷贝问题</span></li></ul><pre class="codeblock" data-lang="cpp"><code>class string {
+    char* p;
+public:
+    string(char* str) {
+        p = new char[strlen(str)+1];
+        strcpy(p, str);
+    }
+    ~string() { delete[] p; }
+};
+
+string s1("abcd");
+string s2 = s1;</code></pre><p data-lake-id="uda5feccb" id="uda5feccb"><span data-lake-id="u433f374a" id="u433f374a">  s1和s2会指向同一块内存，如果s1被释放，s2就会变成悬挂指针，最后导致双重释放，程序出错。正确做法如下：</span></p><pre class="codeblock" data-lang="cpp"><code>string::string(const string&amp; s) {
+    p = new char[strlen(s.p)+1];  // 分配新内存
+    strcpy(p, s.p);               // 复制内容
+}</code></pre><p data-lake-id="u4314aacb" id="u4314aacb"><span data-lake-id="u95021ae9" id="u95021ae9">  如果是栈上数组？？不需要！！！</span></p><h2 data-lake-id="CPHE2" id="CPHE2"><span data-lake-id="u6e37a3a3" id="u6e37a3a3">移动构造函数</span></h2><p data-lake-id="u435aec70" id="u435aec70"><span data-lake-id="u25663e2a" id="u25663e2a">为了解决函数调用的多次拷贝问题。转移一个对象的控制权</span></p><h4 data-lake-id="N2DHK" id="N2DHK"><span data-lake-id="u9a0b5047" id="u9a0b5047">左值、右值、左值引用、右值引用</span></h4><ul list="ua4e418a9"><li fid="u1aa81d05" data-lake-id="u65117810" id="u65117810"><span data-lake-id="u3f6a02cb" id="u3f6a02cb">左值：它可以出现在赋值表达式的左边。它代表一个有名字、有内存地址的对象。程序可以读取或修改它的内容。</span></li><li fid="u1aa81d05" data-lake-id="uae1bb28b" id="uae1bb28b"><span data-lake-id="u8b14de5d" id="u8b14de5d">右值：因为它通常出现在赋值表达式的右边。它是计算过程中产生的临时结果，没有持久的内存位置。没有对于这块内存的控制权。<br></span><span data-lake-id="uabd70c44" id="uabd70c44">例如：</span></li></ul><pre class="codeblock" data-lang="cpp"><code>     a = 1 + 2
+     ↑     ↑
+   l-value  r-value</code></pre><pre class="codeblock" data-lang="cpp"><code>class A {};
+int main() {
+    A a = A();  // ← A() 是 r-value
+}</code></pre><ul list="ub3e70ffe"><li fid="u74ca0dba" data-lake-id="u73db4d70" id="u73db4d70"><span data-lake-id="ueec09475" id="ueec09475">左值引用(T&amp;)和右值引用(T&amp;&amp;)是对左值或者右值的引用，和左值和右值的概念不同</span></li></ul><p data-lake-id="u01664be6" id="u01664be6"><span data-lake-id="ud2424c94" id="ud2424c94">在 C++ 中：</span></p><ul list="u9f79507f"><li fid="ud265045e" data-lake-id="u69fb4c6f" id="u69fb4c6f"><span data-lake-id="u1ad78dd1" id="u1ad78dd1">非常量引用（T&amp;）只能绑定到左值（l-value）</span></li><li fid="ud265045e" data-lake-id="u45e3bcdd" id="u45e3bcdd"><span data-lake-id="u6186b3cb" id="u6186b3cb">常量引用（const T&amp;）可以绑定到左值或右值</span></li><li fid="ud265045e" data-lake-id="u6b9bd591" id="u6b9bd591"><span data-lake-id="uef50d04e" id="uef50d04e">例如：</span></li></ul><pre class="codeblock" data-lang="cpp"><code>class A {};
+
+A getA() {
+    return A();  // 返回一个临时对象（r-value）
+}
+
+int main() {
+    int a = 1;
+    int &amp;ra = a;          // ✅ OK：非常量引用绑定左值
+    const A &amp;ca = getA(); // ✅ OK：常量引用绑定右值
+    A &amp;aa = getA();       // ❌ ERROR：非常量引用不能绑定右值
+}</code></pre><ul list="u9f79507f" start="4"><li fid="ud265045e" data-lake-id="u525786ea" id="u525786ea"><span data-lake-id="u47aac41c" id="u47aac41c">右值引用专门用来绑定右值，并且</span><strong><span data-lake-id="ud366f376" id="ud366f376">可以修改右值引用指向的内容</span></strong><span data-lake-id="u077fa46e" id="u077fa46e">。（aa其实是左值）</span></li></ul><pre class="codeblock" data-lang="cpp"><code>A &amp;&amp;aa = getA();           // ✅ OK：右值引用绑定右值
+aa.setVal(2);              // ✅ OK：通过右值引用修改临时对象</code></pre><h4 data-lake-id="y3aXM" id="y3aXM"><span data-lake-id="u16e8806d" id="u16e8806d">右值引用常当作移动构造函数的参数。</span></h4><pre class="codeblock" data-lang="cpp"><code>    class MyArray {
+        int size;
+        int *arr;
+    public:
+        MyArray(): size(0), arr(NULL) {}
+        MyArray(int sz): size(sz), arr(new int[sz]) {
+            // init array here...
+        }
+        
+        // 拷贝构造函数（深拷贝）
+        MyArray(const MyArray &amp;other):
+            size(other.size),
+            arr(new int[other.size]) {
+            for (int i = 0; i &lt; size; ++i)
+                arr[i] = other.arr[i];
+        }
+    
+        // ✅ 移动构造函数（资源转移）
+        MyArray(MyArray &amp;&amp;other):
+            size(other.size),
+            arr(other.arr) {
+            other.arr = NULL;  // 关键！防止 double free
+        }
+    
+        ~MyArray() {
+            delete[] arr;
+        }
+    };</code></pre><pre class="codeblock" data-lang="cpp"><code>    MyArray change_aw(const MyArray &amp;other)
+    {
+        MyArray aw(other.get_size());
+        //Do some change to aw.
+        //….
+        return aw;
+    }
+    
+    int main() {
+        MyArray myArr(5);
+        MyArray myArr2 = change_aw(myArr);
+        //MyArray&amp;&amp; myArr2 = change_aw(myArr);这样不好，右值引用不要乱用
+    }</code></pre><p data-lake-id="ued6f1684" id="ued6f1684"><span data-lake-id="uae8fbdb4" id="uae8fbdb4">在这个例子里面，change_aw(myArr)会返回一个临时对象，这个临时对象之后不会在用，因此直接将控制权交给myArr2即可，而不是像之前一样的拷贝构造函数，进行值拷贝。</span></p><h4 data-lake-id="KeK2I" id="KeK2I"><span data-lake-id="u5e2d3939" id="u5e2d3939">移动赋值</span></h4><pre class="codeblock" data-lang="cpp"><code>class MyArray {
+public:
+    //…
+    MyArray &amp;operator=(const
+        MyArray &amp;other) {
+        if (this == &amp;other)
+            return *this;
+        if (arr) {			
+            delete[] arr;			
+            arr = NULL;
+        }
+        size = other.size;
+        memcpy(arr, other.arr, size * 	sizeof(int));
+        return *this;
+    }
+    MyArray &amp;operator=(ArrayWrapper
+        &amp;&amp;other) {
+        size = other.size;
+        arr = other.arr;
+        other.arr = NULL;
+        return *this;	
+    }
+}</code></pre><pre class="codeblock" data-lang="cpp"><code>
+int main() {
+    MyArray myArr;
+    myArr = MyArray(5);
+}</code></pre><p data-lake-id="u9afd7fd6" id="u9afd7fd6"><span data-lake-id="ue1c35eff" id="ue1c35eff">这里会调用移动构造函数吗？ 不会！只有MyArray myArr = ...会调用构造函数。<br></span><span data-lake-id="u6b472ac3" id="u6b472ac3">额外提一嘴：</span></p><pre class="codeblock" data-lang="cpp"><code>myArr.operator=(MyArray(5));  // 成员函数会被翻译成myArr = MyArray(5);
+// 全局函数a @ b（其中 @ 是重载的运算符）会被编译器翻译成 operator@(a, b)
+</code></pre><p data-lake-id="u3cdbf4ed" id="u3cdbf4ed"><span data-lake-id="ucb532bbc" id="ucb532bbc">可以看到函数的返回值被丢弃了，所以你甚至可以链式赋值，a=b=c等等</span></p><h4 data-lake-id="LkAQH" id="LkAQH"><span data-lake-id="uca8bc555" id="uca8bc555">右值引用其实是左值？</span></h4><pre class="codeblock" data-lang="cpp"><code>void process (int &amp;&amp; r){}   
+void handle (int &amp;&amp; rvalue) {process (rvalue);} //错误的</code></pre><p data-lake-id="ub5bb1f76" id="ub5bb1f76"><span data-lake-id="u38d7069c" id="u38d7069c">右值引用其实是左值（注意区分右值引用和右值的区别）<br></span><span data-lake-id="uc9d6c5c7" id="uc9d6c5c7">所以应该要如下：</span></p><pre class="codeblock" data-lang="cpp"><code>void handle(int &amp;&amp;rvalue) {
+    process(std::move(rvalue));  // ✅ 正确：显式转换为 rvalue
+}</code></pre><p data-lake-id="ub9bbe47e" id="ub9bbe47e"><span data-lake-id="u857ce85e" id="u857ce85e">move()会把一个左值转化为右值引用，但是转化后，语义上不应该再访问右值。</span></p><h2 data-lake-id="I1mbb" id="I1mbb"><span data-lake-id="u61bd3e33" id="u61bd3e33">动态内存</span></h2><p data-lake-id="uda1523ac" id="uda1523ac"><span data-lake-id="uee398395" id="uee398395">程序运行时可用两种内存：</span></p><ul list="u1e9b600b"><li fid="u79c92ac0" data-lake-id="uab85c60f" id="uab85c60f"><span data-lake-id="u95243422" id="u95243422">栈（Stack）</span></li></ul><ul list="u1e9b600b" data-lake-indent="1"><li fid="uc45a27c5" data-lake-id="udd0a0003" id="udd0a0003"><span data-lake-id="u46b8be51" id="u46b8be51">自动分配/释放（如局部变量）</span></li><li fid="uc45a27c5" data-lake-id="u5cf469b2" id="u5cf469b2"><span data-lake-id="u8da59091" id="u8da59091">快、安全，但大小有限</span></li></ul><ul list="u1e9b600b" start="2"><li fid="u79c92ac0" data-lake-id="ufeb65857" id="ufeb65857"><span data-lake-id="ua41cb68c" id="ua41cb68c">堆（Heap）</span></li></ul><ul list="u1e9b600b" data-lake-indent="1"><li fid="u4e1cdceb" data-lake-id="ub0bdb6ca" id="ub0bdb6ca"><span data-lake-id="u6efd67fb" id="u6efd67fb">手动分配/释放，大小灵活</span></li><li fid="u4e1cdceb" data-lake-id="u1621f0aa" id="u1621f0aa"><span data-lake-id="u05539db8" id="u05539db8">C 用 malloc/free，C++ 用 new/delete</span></li><li fid="u4e1cdceb" data-lake-id="ue69579c5" id="ue69579c5"><span data-lake-id="u5e606a1a" id="u5e606a1a">慢（多一次指针加载）、易出错（泄漏、悬空指针）</span></li></ul><p data-lake-id="ubbddf721" id="ubbddf721"><span data-lake-id="ud475bbbd" id="ud475bbbd">为什么要有new和delete？为了调用构造函数或者析构函数，free和malloc不会调用</span></p><p data-lake-id="u3b5366d6" id="u3b5366d6"><span data-lake-id="ufce68a89" id="ufce68a89">在C++中自定义类型和内置类型都是同等看待，因此new一个int也是可以的。</span></p><pre class="codeblock" data-lang="cpp"><code>// 1. 创建 int 对象
+int* p = new int;           // 默认值未初始化（垃圾值）
+int* q = new int(10);       // 初始化为 10
+
+// 2. 创建类对象
+MyClass* obj = new MyClass();        // 调用默认构造函数
+MyClass* obj2 = new MyClass(5);      // 调用带参构造函数</code></pre><p data-lake-id="u53871ecf" id="u53871ecf"><span data-lake-id="u5c0e09d1" id="u5c0e09d1">这里要注意一下，指针指向的对象在堆中，指针的值在栈上。</span></p><h3 data-lake-id="x2Oqu" id="x2Oqu"><span data-lake-id="u7c86aaf2" id="u7c86aaf2">delete的使用</span></h3><p data-lake-id="ua9249fc7" id="ua9249fc7"><span data-lake-id="uc2416eca" id="uc2416eca">delete与new成对出现<br></span><span data-lake-id="ucb5ccc87" id="ucb5ccc87">注意delete只能用于指针上！！！并且delete后加上置为空指针。<br></span><span data-lake-id="u37253d4f" id="u37253d4f">例如：</span></p><pre class="codeblock" data-lang="cpp"><code>delete custPtr;
+custPtr = NULL;</code></pre><h4 data-lake-id="zoxrY" id="zoxrY"><span data-lake-id="u353b4593" id="u353b4593">动态数组的删除</span></h4><pre class="codeblock" data-lang="cpp"><code>A *p;
+p = new A[100];//不能显式初始化，相应的类必须有默认构造函数
+delete  []p;//注意要加上[]</code></pre><p data-lake-id="u82c6a9f1" id="u82c6a9f1"><span data-lake-id="ufc7c9982" id="ufc7c9982">如果只有delete p，仍然会释放p所占空间，但是不会对数组中每一个元素都使用析构函数。<br></span><span data-lake-id="u50293871" id="u50293871">另外不能显式初始化，相应的类必须有默认构造函数。</span></p><pre class="codeblock" data-lang="cpp"><code>p = new A[100](5);  // 不支持！</code></pre><h2 data-lake-id="CHVdZ" id="CHVdZ"><span data-lake-id="u1184cf9e" id="u1184cf9e">const成员</span></h2><h3 data-lake-id="HfFem" id="HfFem"><span data-lake-id="ud786f6ec" id="ud786f6ec">const成员变量</span></h3><p data-lake-id="u64e78527" id="u64e78527"><span data-lake-id="u91f854fb" id="u91f854fb">const成员变量初始化放在构造函数的成员初始化表中进行（原地初始化也可）</span></p><pre class="codeblock" data-lang="cpp"><code>class A
+{	   
+const  int x;
+public:
+     A(int c): x(c) {  } //一定要用成员初始化列表，不能在函数内赋值
+}</code></pre><p data-lake-id="uc8154e60" id="uc8154e60"><span data-lake-id="u6963ef77" id="u6963ef77">如何理解一定要用成员初始化列表呢？const成员不能被赋值，成员初始化列表是视作初始化，而不是赋值。</span></p><h3 data-lake-id="iN0SO" id="iN0SO"><span data-lake-id="ue12b4fd4" id="ue12b4fd4">const成员函数</span></h3><p data-lake-id="u6045c936" id="u6045c936"><span data-lake-id="u2dc5d1d8" id="u2dc5d1d8">const 成员函数的语法：</span></p><pre class="codeblock" data-lang="cpp"><code>void show() const;</code></pre><p data-lake-id="udf3b9c71" id="udf3b9c71"><span data-lake-id="u24dbc6f8" id="u24dbc6f8">编译器会将其翻译成：</span></p><pre class="codeblock" data-lang="cpp"><code>void show(const A* const this);//还记得const的匹配吗？</code></pre><p data-lake-id="u7e5073d9" id="u7e5073d9"><span data-lake-id="udb20e134" id="udb20e134">但是注意成员函数加上const后只是不能改变对象的内容，const成员函数的参数是可以改变的，比如f(int a) const，这里的a可以改变。<br>看这个例子：</span></p><pre class="codeblock" data-lang="cpp"><code>class A
+{
+    int a;
+    int &amp; indirect_int;
+public:
+     A():indirect_int(*new int){ ... }
+    ~A() { delete &amp;indirect_int; }
+    void f() const { indirect_int++; }//这个合法吗？合法！
+};</code></pre><p data-lake-id="u15f34f43" id="u15f34f43"><span data-lake-id="ud8ca412e" id="ud8ca412e">这个f()是合法的，还记得之前说过引用是永远不会改变的，改变引用绑定对象的值，不改变引用本身。</span></p><h4 data-lake-id="nKut6" id="nKut6"><span data-lake-id="u9f6708e9" id="u9f6708e9">mutable</span></h4><p data-lake-id="ua5db61ed" id="ua5db61ed"><span data-lake-id="u0cd07d3c" id="u0cd07d3c">有时你希望在 const 函数中也能修改某个成员变量（如缓存），这时可以用 mutable。<br></span><span data-lake-id="uf1888782" id="uf1888782">例如：</span></p><pre class="codeblock" data-lang="cpp"><code>struct Fib {
+  ……
+  Fib(int n) : n_(n) {}
+  int value() const { 
+    if (!cached) {
+          cache  = fib(n);
+      cached = true;
+    }
+    return cache;
+  }
+int n_;                            
+mutable bool cached = false;
+mutable int  cache  = 0;
+}</code></pre><h3 data-lake-id="eXEYj" id="eXEYj"><span data-lake-id="uea02cb4c" id="uea02cb4c">constant expressions</span></h3><p data-lake-id="u70399301" id="u70399301"><span data-lake-id="u5dba8cd3" id="u5dba8cd3">常量表达式是在 编译期就能求值 的表达式，能提升性能并增强类型安全。<br></span><span data-lake-id="u4b669c3a" id="u4b669c3a">常用于</span><strong><span data-lake-id="u7e2ddaac" id="u7e2ddaac">数组初始化</span></strong><span data-lake-id="u90c0344d" id="u90c0344d">，模板参数，</span><strong><span data-lake-id="u5db98d7e" id="u5db98d7e">switch 的 case 标签</span></strong><span data-lake-id="uea301af8" id="uea301af8">，</span><strong><span data-lake-id="u5c4180c6" id="u5c4180c6">查表</span></strong><span data-lake-id="u76fc4d7a" id="u76fc4d7a">/位运算等</span></p><ul list="uc67f04f4"><li fid="uc367933b" data-lake-id="u722dff76" id="u722dff76"><span data-lake-id="u70fa35de" id="u70fa35de">constexpr</span></li></ul><pre class="codeblock" data-lang="cpp"><code>constexpr int square(int x) { return x * x; }</code></pre><pre class="codeblock" data-lang="cpp"><code>constexpr int n = square(5);  // ✅ 编译期计算 → n = 25
+int a[n];                     // ✅ 合法！数组大小是常量表达式</code></pre><p data-lake-id="u2107f736" id="u2107f736"><span data-lake-id="u84e58a58" id="u84e58a58">  可在编译期求值（如果输入是常量）也可在运行期调用。</span></p><ul list="uc67f04f4" start="2"><li fid="uc367933b" data-lake-id="u7d52a434" id="u7d52a434"><span data-lake-id="uee0970c8" id="uee0970c8">consteval</span></li></ul><pre class="codeblock" data-lang="cpp"><code>consteval int factorial(int n) {
+    if (n &lt;= 1) return 1;
+    return n * factorial(n - 1);
+}</code></pre><p data-lake-id="u39dbcd78" id="u39dbcd78"><span data-lake-id="u707e6edc" id="u707e6edc">  必须在编译期求值</span></p><p data-lake-id="u751feef7" id="u751feef7"><span data-lake-id="ue5df6cad" id="ue5df6cad">如果调用点不是常量表达式 → 编译错误！<br></span><span data-lake-id="ue998b76e" id="ue998b76e">只能用于函数声明上</span></p><pre class="codeblock" data-lang="cpp"><code>constexpr int x = 5;
+constexpr int f1 = factorial(x);  // ✅ 编译期计算
+
+int y = 5;
+int f2 = factorial(y);            // ❌ 错误！y 是运行期值，函数为consteval</code></pre><h4 data-lake-id="k1WtP" id="k1WtP"><span data-lake-id="ua6c98bfc" id="ua6c98bfc">三个例子</span></h4><ol list="u0ef2663d"><li fid="u1e164f21" data-lake-id="u479f7d49" id="u479f7d49"><br></li></ol><pre class="codeblock" data-lang="cpp"><code>int operator| (Flags f1, Flags f2)  { return Flags(int(f1)|int(f2)); }
+//a @ b（其中 @ 是重载的运算符）会被编译器翻译成 operator@(a, b)</code></pre><pre class="codeblock" data-lang="cpp"><code>void f(Flags x) {
+    switch (x) {
+        case BAD: /* ... */break;
+        case EOF: /* ... */ break;
+        case BAD|EOF: /* ... */ break; //报错|返回的不是常量，改为constexpr int operator|即可。
+        default: /* ... */ break;
+    }
+}</code></pre><p data-lake-id="ud6c6636a" id="ud6c6636a"><span data-lake-id="u06797a23" id="u06797a23">2. </span></p><pre class="codeblock" data-lang="cpp"><code>struct Point {
+    int x,y;
+    constexpr Point(int xx, int yy) : x(xx), y(yy) { }
+};
+int main() {
+    constexpr Point origo(0,0);
+    constexpr int z = origo.x;
+
+    constexpr Point a[] = {Point(0,0), Point(1,1), Point(2,2) };
+    constexpr int x = a[1].x; // x becomes 1
+}</code></pre><p data-lake-id="u1b34dde6" id="u1b34dde6"><span data-lake-id="ub4d96cd3" id="ub4d96cd3">这里的所有工作能在编译时就完成。<br></span><span data-lake-id="u7a35d311" id="u7a35d311">3. constexpr和consteval的区别</span></p><pre class="codeblock" data-lang="cpp"><code>constexpr int sqr(int x) { return x * x; }
+constexpr int A = sqr(10);
+int y = 3; 
+int B = sqr(y);//都正确
+
+consteval int pow2(int n) { return 1 &lt;&lt; n; }
+constexpr int M = pow2(8);   // ✅
+// int r = pow2(y); 错误</code></pre><p data-lake-id="uba85bd4d" id="uba85bd4d"><span data-lake-id="u47281229" id="u47281229">constexpr 函数（可选编译期），编译器求不出值也没关系。consteval一定要在编译期就能求出值！</span></p><h2 data-lake-id="VIsGK" id="VIsGK"><span data-lake-id="uf8ecc064" id="uf8ecc064">静态成员</span></h2><p data-lake-id="uca90f182" id="uca90f182"><span data-lake-id="uad2127d6" id="uad2127d6">为了解决同一个类的不同对象（类是一个模板，对象是类的示例）如何共享数据”的问题，同时避免全局变量的造成的名污染和缺乏保护的缺点。</span></p><h3 data-lake-id="DQGAn" id="DQGAn"><span data-lake-id="u7ee03902" id="u7ee03902">静态成员变量</span></h3><p data-lake-id="u3d774281" id="u3d774281"><strong><span data-lake-id="u53e3bcf4" id="u53e3bcf4" style="color: #DF2A3F">类内不能对static变量初始化</span></strong><span data-lake-id="uad24d7fd" id="uad24d7fd">（一般的变量和const，const static都可以）</span></p><ul list="u80fa16a3"><li fid="ua943e5c6" data-lake-id="u814be513" id="u814be513"><span data-lake-id="u52d2d41e" id="u52d2d41e">还记得吗？头文件中定义static变量是可以的</span></li></ul><pre class="codeblock" data-lang="cpp"><code>    class A
+    {    int x,y;
+         static int shared; //声明
+         //static int shared = 1;报错
+         //inline static int shared=0; (C++17) 声明并且定义
+        .....
+    };
+    //定义不是赋值！！！
+    int A::shared=0;//一定要在类外定义！！！不能放头文件！一定要放在头文件外
+    A a, b;</code></pre><p data-lake-id="ue70d829a" id="ue70d829a"><span data-lake-id="u82b55eb6" id="u82b55eb6">推荐在对应cpp中定义。<br>为什么需要这样？比较复杂。<br>include一个头文件，实际上就是将其内容拷贝到文件开头。一般的成员变量，只有在类的某个对象被创建时才会为其分配内存，每个对象都有自己的内存，这没问题。<br>但是静态变量，在对象创建之前就会被分配内存（如果定义了的化，声明并不会为其分配内存）。如果多个文件中引入了这个头文件，就会导致一个变量被多次分配内存，多次定义的错误。<br>而inline的作用就是告诉编译器，那么多次分配内存其实是同一个变量。把这几块内存合并。</span></p><h3 data-lake-id="mNGj1" id="mNGj1"><span data-lake-id="u64952a19" id="u64952a19">静态成员函数</span></h3><p data-lake-id="ud0e6e952" id="ud0e6e952"><span data-lake-id="uc08f8070" id="uc08f8070">注意只能调用静态成员变量和静态成员函数。可以在头文件中定义（默认inline）</span></p><h2 data-lake-id="uqWv8" id="uqWv8"><span data-lake-id="ub53c65ea" id="ub53c65ea">友元</span></h2><p data-lake-id="uf1fac889" id="uf1fac889"><span data-lake-id="u760e2cbf" id="u760e2cbf">让其他函数或者类能够访问这个类的private和protected成员</span></p><ul list="u808edbef"><li fid="u2f206dd5" data-lake-id="ufdaf95ab" id="ufdaf95ab"><span data-lake-id="ua26e8693" id="ua26e8693">友元函数、友元类、友元成员函数</span></li></ul><pre class="codeblock" data-lang="cpp"><code>#include &lt;iostream&gt;
+// 前向声明（用于友元类和友元成员函数），让编译器知道类B和C的存在。
+class B; //其实这段代码也不用
+class A {
+private:
+    int x = 42;
+    friend void func();//同时也是函数声明，没有func也可以
+    friend class B; //同时也是声明
+    friend void C::f();//这里其实不对，A不知道C有没有f的成员函数，需要提前给出C的完整声明
+};
+void func() {
+    A a;
+    std::cout &lt;&lt; "友元函数访问 A::x = " &lt;&lt; a.x &lt;&lt; std::endl;  // ✅ 合法
+}
+class B {
+public:
+    void accessA(A&amp; a) {
+        std::cout &lt;&lt; "友元类 B 访问 A::x = " &lt;&lt; a.x &lt;&lt; std::endl;  // ✅ 合法
+        a.x = 100;  // 也可以修改
+    }
+};
+class C {
+public:
+    void f();  // 成员函数声明
+};
+void C::f() {
+    A a;
+    std::cout &lt;&lt; "友元成员函数 C::f() 访问 A::x = " &lt;&lt; a.x &lt;&lt; std::endl;  // ✅ 合法
+}</code></pre><p data-lake-id="ua93a12dc" id="ua93a12dc"><span data-lake-id="u06ce9345" id="u06ce9345">注意友元不具有传递性！！</span></p><h2 data-lake-id="DMZUU" id="DMZUU"><span data-lake-id="u759c71fe" id="u759c71fe">面向对象接口的设计原则</span></h2><p data-lake-id="ue821b111" id="ue821b111"><span data-lake-id="ub2db6e1a" id="ub2db6e1a">完满且最小化。</span></p><pre class="codeblock" data-lang="cpp"><code>class AccessLevels {
+private:
+    int noAccess;
+    int readOnly;
+    int readWrite;
+    int writeOnly;
+
+public:
+    // 只读属性：只有 get
+    int getReadOnly() const { return readOnly; }
+
+    // 读写属性：get + set
+    int getReadWrite() const { return readWrite; }
+    void setReadWrite(int value) { readWrite = value; }
+
+    // 只写属性：只有 set
+    void setWriteOnly(int value) { writeOnly = value; }
+};</code></pre><p data-lake-id="uedc58299" id="uedc58299"><span data-lake-id="uba660b80" id="uba660b80">不要全都设为私有变量，然后又全都能读又能写。</span></p></div>
+        <nav class="pager" aria-label="文档翻页"><a class="prev" href="C6-Function.html"><span class="dir">上一篇</span><span class="ttl">C6-Function</span></a><a class="next" href="C9-%E7%BB%A7%E6%89%BF.html"><span class="dir">下一篇</span><span class="ttl">C9-继承</span></a></nav>
+      </article>
+    </main>
+  </div>
+  <script>
+(function(){
+  var bar=document.getElementById('readingProgress');
+  function updateProgress(){
+    if(!bar) return;
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0?Math.min(100,h.scrollTop/max*100):0)+'%';
+  }
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  updateProgress();
+
+  var btn=document.getElementById('menuBtn');
+  var sidebar=document.getElementById('sidebar');
+  var mask=document.getElementById('sidebarMask');
+  function closeMenu(){ if(sidebar) sidebar.classList.remove('open'); if(mask) mask.classList.remove('show'); }
+  if(btn && sidebar && mask){
+    btn.addEventListener('click',function(){
+      sidebar.classList.toggle('open');
+      mask.classList.toggle('show');
+    });
+    mask.addEventListener('click',closeMenu);
+  }
+
+  document.querySelectorAll('.nav-caret').forEach(function(caret){
+    caret.addEventListener('click',function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      var item=caret.closest('.nav-doc');
+      if(item) item.classList.toggle('collapsed');
+    });
+  });
+
+  var search=document.getElementById('tocSearch');
+  if(search){
+    search.addEventListener('input',function(){
+      var q=search.value.trim().toLowerCase();
+      document.querySelectorAll('#toc .nav-doc').forEach(function(item){
+        if(!q){
+          item.style.display='';
+          item.classList.remove('collapsed');
+          return;
+        }
+        var own=item.querySelector(':scope > .nav-row .nav-label');
+        var ownText=own ? own.textContent.toLowerCase() : '';
+        var descendantMatch=Array.from(item.querySelectorAll('.nav-label')).some(function(label){
+          return label.textContent.toLowerCase().indexOf(q)>=0;
+        });
+        var matched=ownText.indexOf(q)>=0 || descendantMatch;
+        item.style.display=matched ? '' : 'none';
+        if(matched) item.classList.remove('collapsed');
+      });
+      document.querySelectorAll('#toc .nav-section').forEach(function(section){
+        var visible=Array.from(section.querySelectorAll(':scope > .nav-list > .nav-doc')).some(function(item){
+          return item.style.display!=='none';
+        });
+        section.style.display=visible ? '' : 'none';
+      });
+    });
+  }
+
+  var active=document.querySelector('.nav-doc.active > .nav-row');
+  if(active && active.scrollIntoView){ active.scrollIntoView({block:'center'}); }
+})();
+</script>
+
+<script>
+/* polish-v2 script */
+(function(){
+  var bodies=document.querySelectorAll('.article-body');
+  if(!bodies.length) return;
+
+  // 1) drop empty spacer paragraphs
+  bodies.forEach(function(body){
+    Array.prototype.slice.call(body.children).forEach(function(el){
+      if(el.tagName!=='P') return;
+      var txt=(el.textContent||'').replace(/\s+/g,'');
+      if(txt) return;
+      if(el.querySelector('img,table,ul,ol,pre,iframe,video')) return;
+      el.remove();
+    });
+  });
+
+  // 2) code blocks: language label tweak + copy button
+  document.querySelectorAll('.article-body pre.codeblock').forEach(function(pre){
+    var lang=(pre.getAttribute('data-lang')||'').toLowerCase();
+    if(lang==='plain'||lang==='text') pre.setAttribute('data-lang','text');
+    if(pre.parentElement && pre.parentElement.classList.contains('code-wrap')) return;
+    var wrap=document.createElement('div');
+    wrap.className='code-wrap';
+    pre.parentNode.insertBefore(wrap,pre);
+    wrap.appendChild(pre);
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='copy-btn';
+    btn.textContent='复制';
+    btn.setAttribute('aria-label','复制代码');
+    btn.addEventListener('click',function(){
+      var codeEl=pre.querySelector('code')||pre;
+      var text=codeEl.textContent;
+      function done(){
+        btn.textContent='已复制 ✓';
+        btn.classList.add('copied');
+        setTimeout(function(){btn.textContent='复制';btn.classList.remove('copied');},1600);
+      }
+      function fallback(){
+        var ta=document.createElement('textarea');
+        ta.value=text;
+        ta.style.position='fixed';ta.style.opacity='0';
+        document.body.appendChild(ta);
+        ta.select();
+        try{ if(document.execCommand('copy')) done(); }catch(e){}
+        document.body.removeChild(ta);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done,fallback);
+      }else{
+        fallback();
+      }
+    });
+    wrap.appendChild(btn);
+  });
+
+  // 3) tables -> rounded scroll container
+  document.querySelectorAll('.article-body table').forEach(function(tbl){
+    if(tbl.parentElement && tbl.parentElement.classList.contains('table-wrap')) return;
+    var wrap=document.createElement('div');
+    wrap.className='table-wrap';
+    tbl.parentNode.insertBefore(wrap,tbl);
+    wrap.appendChild(tbl);
+  });
+
+  // 4) answer blockquotes (选择题复习)
+  document.querySelectorAll('.article-body blockquote').forEach(function(bq){
+    var t=(bq.textContent||'').replace(/\s+/g,'');
+    if(t.indexOf('正确答案')===0||t.indexOf('参考答案')===0){ bq.classList.add('answer-box'); }
+  });
+
+  // 5) back-to-top button
+  if(!document.querySelector('.back-top')){
+    var topBtn=document.createElement('button');
+    topBtn.type='button';
+    topBtn.className='back-top';
+    topBtn.title='回到顶部';
+    topBtn.setAttribute('aria-label','回到顶部');
+    topBtn.innerHTML='&uarr;';
+    document.body.appendChild(topBtn);
+    var toggleTop=function(){
+      var y=window.scrollY||document.documentElement.scrollTop||0;
+      topBtn.classList.toggle('show',y>520);
+    };
+    window.addEventListener('scroll',toggleTop,{passive:true});
+    toggleTop();
+    topBtn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+  }
+})();
+</script>
+</body>
+</html>

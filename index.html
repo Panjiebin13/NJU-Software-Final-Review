@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期末复习文档库 · C++ 高级程序设计 &amp; 人机交互</title>
+<style>
+:root{
+  --primary:#4f46e5;--primary-dark:#4338ca;--primary-soft:#eef2ff;--primary-soft-2:#f5f3ff;
+  --text:#172033;--muted:#667085;--border:#e5e7eb;--bg:#f5f7fb;
+  --shadow:0 14px 38px rgba(16,24,40,.08);--shadow-sm:0 6px 18px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--primary);text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:44px 22px 60px}
+.hero{display:flex;gap:18px;align-items:center;margin-bottom:26px}
+.hero-mark{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;box-shadow:0 12px 26px rgba(79,70,229,.30);flex:none}
+.hero h1{margin:0;font-size:27px;letter-spacing:-.4px;line-height:1.3}
+.hero p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.credits{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 20px;box-shadow:var(--shadow-sm);margin-bottom:26px;font-size:14px;color:#344054}
+.credits b{color:var(--text)}
+.credits div+div{margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{background:#fff;border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:24px 24px 20px;display:flex;flex-direction:column;gap:8px}
+.card-head{display:flex;align-items:center;gap:12px}
+.card-tag{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;flex:none}
+.tag-cpp{background:linear-gradient(135deg,#4f46e5,#7c3aed)}
+.tag-hci{background:linear-gradient(135deg,#0ea5e9,#6366f1)}
+.card h2{margin:0;font-size:19px;line-height:1.35}
+.card .sub{color:var(--muted);font-size:13.5px}
+.card p{margin:4px 0 2px;color:#475467;font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:11px;font-size:14px;font-weight:600;border:1px solid var(--border);background:#fff;color:var(--primary-dark);transition:.18s}
+.btn:hover{background:var(--primary-soft);border-color:#c7d2fe}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-dark)}
+.foot{margin-top:30px;text-align:center;color:#98a2b3;font-size:13px}
+@media (max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .hero h1{font-size:22px}
+  .wrap{padding:28px 14px 44px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-mark">复习</div>
+    <div>
+      <h1>南京大学软件学院期末复习</h1>
+      <p>南京大学软件学院 · 大三上 · 离线 HTML 复习资料</p>
+    </div>
+  </div>
+
+  <div class="credits">
+    <div><b>C++ 高级程序设计：</b>期末题复习题由 <b>23级 吴鹏均</b> 整理；知识点复习由 <b>23级 潘佳滨</b> 根据 2025 年 C++ 高级程序设计课程课件整理，并加上了自己的理解。</div>
+    <div><b>人机交互：</b>由 <b>23级 潘佳滨</b> 与 <b>23级 吴鹏均</b> 共同整理。</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-tag tag-cpp">C++</div>
+        <div>
+          <h2>C++ 高级程序设计</h2>
+          <div class="sub">19 篇 · 期末题复习 11 篇 / 知识点复习 8 篇</div>
+        </div>
+      </div>
+      <p>含 OOP 十问、编程题、简答题、读程序题、历年真题与八篇知识点复习。</p>
+      <div class="links">
+        <a class="btn primary" href="大三上/C++高级程序设计/合订本.html">单文件合订本</a>
+        <a class="btn" href="大三上/C++高级程序设计/index.html">分篇目录版</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-tag tag-hci">HCI</div>
+        <div>
+          <h2>人机交互</h2>
+          <div class="sub">12 篇 · 知识点复习 11 篇 / 选择题复习 1 篇</div>
+        </div>
+      </div>
+      <p>含交互设计原则、需求与设计、评估方法（观察 / 询问 / 用户测试）、设计模型与理论及选择题库。</p>
+      <div class="links">
+        <a class="btn primary" href="大三上/人机交互/合订本.html">单文件合订本</a>
+        <a class="btn" href="大三上/人机交互/index.html">分篇目录版</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">整理自课程课件与相关知识库内容 · 欢迎 Star / Watch，也欢迎大家提交复习资料，仓库会持续更新</div>
+</div>
+</body>
+</html>

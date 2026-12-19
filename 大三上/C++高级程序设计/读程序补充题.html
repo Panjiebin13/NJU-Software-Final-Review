@@ -1,0 +1,1275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>读程序补充题 · C++高级程序设计</title>
+  <style>
+:root{
+  --primary:#4f46e5;--primary-dark:#4338ca;--primary-soft:#eef2ff;--primary-soft-2:#f5f3ff;
+  --text:#172033;--muted:#667085;--light-muted:#98a2b3;--border:#e5e7eb;--bg:#f5f7fb;
+  --sidebar:#fff;--code-bg:#0f172a;--code-text:#e2e8f0;--radius:18px;
+  --shadow:0 14px 38px rgba(16,24,40,.08);--shadow-sm:0 6px 18px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+.reading-progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:100;background:linear-gradient(90deg,#6366f1,#a855f7,#ec4899);border-radius:0 3px 3px 0}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:306px;background:rgba(255,255,255,.96);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:60;backdrop-filter:blur(14px)}
+.brand{padding:22px 18px 14px;border-bottom:1px solid #f1f3f5}
+.brand a{display:flex;align-items:center;gap:12px;color:inherit}
+.brand a:hover{text-decoration:none}
+.brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;box-shadow:0 10px 20px rgba(79,70,229,.28);letter-spacing:-.5px}
+.brand strong{display:block;font-size:15.5px;line-height:1.35;color:#101828}
+.brand span{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.search-wrap{padding:14px 16px 8px}
+.search-box{position:relative}
+.search-box input{width:100%;border:1px solid var(--border);background:#f8fafc;border-radius:12px;padding:10px 12px 10px 36px;font-size:13px;color:var(--text);outline:none;transition:.2s}
+.search-box input:focus{border-color:#a5b4fc;background:#fff;box-shadow:0 0 0 4px rgba(79,70,229,.1)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--light-muted);font-size:14px}
+.toc{flex:1;overflow-y:auto;padding:4px 12px 18px;scrollbar-width:thin;scrollbar-color:#d0d5dd transparent}
+.toc::-webkit-scrollbar{width:6px}
+.toc::-webkit-scrollbar-thumb{background:#d0d5dd;border-radius:99px}
+.nav-section{margin-top:14px}
+.nav-section-title{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;margin-bottom:4px;color:#475467;font-size:12px;font-weight:800;letter-spacing:.08em}
+.nav-count{background:var(--primary-soft);color:var(--primary-dark);border-radius:999px;padding:1px 8px;font-size:11px;letter-spacing:0}
+.nav-list,.nav-children{list-style:none;margin:0;padding:0}
+.nav-children{margin:1px 0 7px 20px;padding-left:8px;border-left:1px dashed #d8dee9}
+.nav-row{display:flex;align-items:center;gap:7px;border-radius:11px;padding-right:6px;transition:background .18s}
+.nav-row:hover{background:#f1f5f9}
+.nav-doc.active>.nav-row{background:linear-gradient(90deg,var(--primary-soft),var(--primary-soft-2));box-shadow:inset 3px 0 0 var(--primary)}
+.nav-link{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 7px;color:#344054;font-size:13.5px;line-height:1.45}
+.nav-link:hover{text-decoration:none;color:var(--primary-dark)}
+.nav-index{flex:none;font-size:10.5px;font-weight:800;color:#98a2b3;font-variant-numeric:tabular-nums}
+.nav-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-doc.active .nav-link{color:var(--primary-dark);font-weight:700}
+.nav-doc.active .nav-index{color:var(--primary)}
+.nav-dot{flex:none;width:6px;height:6px;margin-left:11px;border-radius:50%;background:#cbd5e1}
+.nav-doc.active .nav-dot{background:var(--primary);box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+.nav-caret{flex:none;width:23px;height:23px;border:0;border-radius:7px;background:transparent;color:#98a2b3;cursor:pointer;font-size:12px;transition:transform .2s,background .2s}
+.nav-caret:hover{background:#e2e8f0;color:#475467}
+.nav-doc.collapsed>.nav-children{display:none}
+.nav-doc.collapsed>.nav-row .nav-caret{transform:rotate(-90deg)}
+.sidebar-footer{padding:13px 20px;border-top:1px solid #f1f3f5;color:var(--light-muted);font-size:12px}
+.main-wrap{margin-left:306px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:40;height:62px;background:rgba(255,255,255,.86);backdrop-filter:blur(16px);border-bottom:1px solid rgba(229,231,235,.9);display:flex;align-items:center;gap:13px;padding:0 30px}
+.menu-btn{display:none;width:38px;height:38px;border:1px solid var(--border);border-radius:11px;background:#fff;cursor:pointer;font-size:17px;color:#344054}
+.breadcrumb{min-width:0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb b{color:#344054;font-weight:700}
+.breadcrumb .sep{margin:0 8px;color:#cbd5e1}
+.source-link{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 13px;color:#475467;font-size:12.5px;box-shadow:var(--shadow-sm)}
+.source-link:hover{border-color:#c7d2fe;color:var(--primary-dark);text-decoration:none}
+.top-badge{margin-left:auto;border-radius:999px;background:var(--primary-soft);color:var(--primary-dark);padding:7px 13px;font-size:12.5px;font-weight:700}
+.content-wrap{width:100%;max-width:1080px;margin:0 auto;padding:30px clamp(18px,3.5vw,46px) 70px}
+.article-card{background:#fff;border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);padding:clamp(26px,4.5vw,58px)}
+.doc-kicker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;color:var(--primary-dark);font-size:12.5px;font-weight:800}
+.doc-kicker .kicker-pill{background:var(--primary-soft);border:1px solid #e0e7ff;border-radius:999px;padding:4px 10px}
+.doc-title{margin:0 0 26px;font-size:clamp(28px,4vw,40px);line-height:1.18;letter-spacing:-.025em;color:#101828;padding-bottom:18px;border-bottom:1px solid #eef0f3}
+.article-body{color:#263244;font-size:15.5px}
+.article-body> :first-child{margin-top:0}
+.article-body p{margin:.78em 0}
+.article-body h1,.article-body h2,.article-body h3,.article-body h4,.article-body h5{color:#101828;line-height:1.35;scroll-margin-top:92px}
+.article-body h1{font-size:1.72em;margin:1.5em 0 .65em}
+.article-body h2{font-size:1.42em;margin:1.65em 0 .62em;padding-bottom:.34em;border-bottom:1px solid #e8ecf1}
+.article-body h3{font-size:1.18em;margin:1.45em 0 .55em}
+.article-body h4{font-size:1.05em;margin:1.25em 0 .5em}
+.article-body ul,.article-body ol{padding-left:1.55em;margin:.75em 0}
+.article-body li{margin:.32em 0}
+.article-body a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c7d2fe}
+.article-body blockquote{margin:1em 0;padding:10px 16px;border-left:4px solid #a5b4fc;background:#f8fafc;color:#475467;border-radius:0 12px 12px 0}
+.article-body code{font-family:"Cascadia Code",Consolas,"SFMono-Regular","Courier New",monospace;font-size:.88em}
+.article-body :not(pre)>code{background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8;border-radius:6px;padding:.12em .42em;word-break:break-word}
+.article-body pre.codeblock{margin:14px 0 18px;padding:15px 17px;background:var(--code-bg);border:1px solid #1e293b;border-radius:14px;overflow-x:auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.article-body pre.codeblock code{color:var(--code-text);font-size:12.8px;line-height:1.65;white-space:pre;word-break:normal}
+.article-body pre.codeblock[data-lang]:before{content:attr(data-lang);display:block;margin-bottom:9px;color:#94a3b8;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.article-body table{width:100%;border-collapse:collapse;margin:15px 0 20px;font-size:13.5px;display:block;max-width:100%;overflow-x:auto;border-radius:12px}
+.article-body th,.article-body td{border:1px solid #d8dee9;padding:9px 11px;vertical-align:top;text-align:left}
+.article-body th{background:#f1f5f9;color:#1e293b;font-weight:800}
+.article-body tr:nth-child(even) td{background:#fafbfc}
+.article-body figure.doc-image{margin:18px 0;text-align:center}
+.article-body figure.doc-image img{max-width:100%;height:auto;border:1px solid #e2e8f0;border-radius:14px;box-shadow:var(--shadow-sm)}
+.article-body hr{border:0;border-top:1px solid #e2e8f0;margin:24px 0}
+.embedded-link,.unknown-card,.empty-notice{margin:14px 0;padding:12px 15px;border:1px solid #dbe3ef;border-left:4px solid var(--primary);background:#f8fafc;border-radius:12px;color:#475467}
+.unknown-card{border-left-color:#f59e0b;background:#fffbeb}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:38px;padding-top:26px;border-top:1px solid #eef0f3}
+.pager a{display:block;border:1px solid var(--border);border-radius:15px;padding:14px 16px;background:#fff;color:inherit;transition:.2s;box-shadow:var(--shadow-sm)}
+.pager a:hover{border-color:#c7d2fe;transform:translateY(-2px);box-shadow:0 12px 24px rgba(79,70,229,.12);text-decoration:none}
+.pager .next{text-align:right}
+.pager .dir{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.pager .ttl{display:block;font-weight:800;color:#1e293b;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager .placeholder{visibility:hidden}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#4338ca 0%,#6d28d9 52%,#9333ea 100%);color:#fff;border-radius:26px;padding:clamp(30px,5vw,52px);box-shadow:0 24px 60px rgba(76,29,149,.28);margin-bottom:30px}
+.hero:after{content:"";position:absolute;right:-120px;top:-120px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero:before{content:"";position:absolute;right:80px;bottom:-160px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero>*{position:relative;z-index:1}
+.hero-badge{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.14em;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);padding:6px 11px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 12px;font-size:clamp(30px,5vw,46px);line-height:1.15;letter-spacing:-.03em}
+.hero p{margin:0;max-width:720px;color:rgba(255,255,255,.88);font-size:15.5px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:28px;margin:26px 0 28px}
+.hero-stats b{display:block;font-size:26px;line-height:1.1}
+.hero-stats span{font-size:12.5px;color:rgba(255,255,255,.78)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:11px 19px;font-weight:800;font-size:14px;transition:.2s}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn-primary{background:#fff;color:var(--primary-dark);box-shadow:0 10px 24px rgba(0,0,0,.16)}
+.btn-ghost{border:1px solid rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.1)}
+.home-section{margin-top:34px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 16px}
+.section-head h2{margin:0;font-size:23px;color:#101828;letter-spacing:-.01em}
+.section-head span{color:var(--muted);font-size:13px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:15px}
+.doc-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px;color:inherit;box-shadow:var(--shadow-sm);transition:.22s;min-height:178px}
+.doc-card:hover{text-decoration:none;transform:translateY(-4px);border-color:#c7d2fe;box-shadow:0 18px 34px rgba(16,24,40,.11)}
+.doc-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.doc-num{font-size:11px;font-weight:900;color:var(--primary-dark);background:var(--primary-soft);border-radius:999px;padding:4px 9px}
+.child-badge{font-size:11px;color:#7c3aed;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:999px;padding:3px 8px}
+.doc-card h3{margin:0 0 9px;font-size:16.5px;line-height:1.42;color:#101828}
+.doc-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.doc-card-foot{margin-top:auto;padding-top:14px;color:var(--primary);font-size:13px;font-weight:800}
+.sidebar-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:55}
+@media(max-width:1020px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease;box-shadow:var(--shadow)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-mask.show{display:block}
+  .main-wrap{margin-left:0}
+  .menu-btn{display:inline-grid;place-items:center}
+  .topbar{padding:0 16px}
+  .content-wrap{padding:20px 14px 48px}
+  .article-card{padding:25px 19px;border-radius:16px}
+  .source-link .source-text{display:none}
+  .pager{grid-template-columns:1fr}
+  .pager .next{text-align:left}
+}
+@media print{
+  .reading-progress,.sidebar,.topbar,.pager,.sidebar-mask{display:none!important}
+  .main-wrap{margin:0}
+  .content-wrap{max-width:none;padding:0}
+  .article-card{border:0;box-shadow:none;padding:0}
+  body{background:#fff}
+}
+
+.nav-credit{margin:-2px 10px 6px;color:#98a2b3;font-size:11.5px;line-height:1.55;letter-spacing:0}
+.credits-box{margin:0 0 30px;padding:18px 22px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:16px;box-shadow:var(--shadow-sm);color:#344054;font-size:14.5px;line-height:1.85}
+.credits-box .credits-title{display:block;margin-bottom:8px;color:var(--primary-dark);font-size:11.5px;font-weight:900;letter-spacing:.14em}
+.credits-box .credit-row{display:flex;gap:10px;align-items:baseline;margin-top:6px}
+.credits-box .credit-tag{flex:none;background:var(--primary-soft);color:var(--primary-dark);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.credits-box b{color:#101828}
+
+/* ---- list hierarchy (Yuque sibling lists with data-lake-indent) ---- */
+.article-body ul[data-lake-indent="1"],.article-body ol[data-lake-indent="1"]{margin-left:1.7em;margin-top:.2em}
+.article-body ul[data-lake-indent="2"],.article-body ol[data-lake-indent="2"]{margin-left:3.4em;margin-top:.2em}
+.article-body ul[data-lake-indent="3"],.article-body ol[data-lake-indent="3"]{margin-left:5.1em;margin-top:.2em}
+.article-body ul[data-lake-indent="4"],.article-body ol[data-lake-indent="4"]{margin-left:6.8em;margin-top:.2em}
+.article-body ul[data-lake-indent="1"]>li{list-style-type:circle}
+.article-body ul[data-lake-indent="2"]>li,.article-body ul[data-lake-indent="3"]>li,.article-body ul[data-lake-indent="4"]>li{list-style-type:square}
+.article-body ul[data-lake-indent]>li,.article-body ol[data-lake-indent]>li{color:#475467}
+/* ---- code block file name header ---- */
+.article-body pre.codeblock[data-file]:before{content:attr(data-file);text-transform:none;letter-spacing:.02em;color:#cbd5e1;font-family:"Cascadia Code",Consolas,"SFMono-Regular","Courier New",monospace;font-size:12px;padding-bottom:8px;margin-bottom:11px;border-bottom:1px solid rgba(148,163,184,.22)}
+
+/* ---- polish-v2 ---- */
+::selection{background:#ddd6fe;color:#1e1b4b}
+.article-body h2{position:relative;padding-left:16px}
+.article-body h2:before{content:"";position:absolute;left:0;top:.2em;bottom:.36em;width:4px;border-radius:999px;background:linear-gradient(180deg,#6366f1,#a855f7)}
+.article-body h3{padding-left:11px;border-left:3px solid #a5b4fc}
+.article-body h4{color:#1e293b}
+.article-body blockquote{position:relative;border:0;border-left:4px solid #a5b4fc;background:linear-gradient(90deg,#f5f3ff,#fbfaff);border-radius:0 14px 14px 0;padding:12px 18px}
+.article-body blockquote.answer-box{border-left-color:#10b981;background:linear-gradient(90deg,#ecfdf5,#f7fefb)}
+.article-body blockquote.answer-box>p:first-child{display:inline-block;margin:0 0 6px;background:#d1fae5;color:#047857;font-weight:800;border-radius:999px;padding:1px 12px;font-size:.92em;letter-spacing:.02em}
+.code-wrap{position:relative;margin:14px 0 18px}
+.article-body .code-wrap pre.codeblock{margin:0;padding-right:72px}
+.copy-btn{position:absolute;top:10px;right:10px;z-index:2;border:1px solid rgba(148,163,184,.3);background:rgba(30,41,59,.85);color:#cbd5e1;border-radius:8px;padding:3px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.6;transition:.18s}
+.copy-btn:hover{background:#1e293b;color:#fff;border-color:rgba(148,163,184,.55)}
+.copy-btn.copied{background:#059669;border-color:#059669;color:#fff}
+pre.codeblock::-webkit-scrollbar{height:8px}
+pre.codeblock::-webkit-scrollbar-thumb{background:#334155;border-radius:99px}
+pre.codeblock::-webkit-scrollbar-track{background:transparent}
+.article-body .table-wrap{margin:16px 0 22px;border:1px solid #dbe3ef;border-radius:14px;overflow-x:auto;background:#fff;box-shadow:var(--shadow-sm)}
+.article-body .table-wrap table{display:table;width:100%!important;min-width:360px;margin:0;border:0;border-radius:0;border-collapse:collapse;overflow:visible}
+.article-body .table-wrap th,.article-body .table-wrap td{border:0;border-right:1px solid #eef1f6;border-bottom:1px solid #e8ecf3;padding:10px 14px}
+.article-body .table-wrap tr> :last-child{border-right:0}
+.article-body .table-wrap tbody tr:last-child td{border-bottom:0}
+.article-body .table-wrap tbody tr:nth-child(even) td{background:#fafbff}
+.article-body .table-wrap tbody tr:hover td{background:#f4f6ff}
+.back-top{position:fixed;right:26px;bottom:28px;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:#fff;color:#4338ca;font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 26px rgba(16,24,40,.16);opacity:0;pointer-events:none;transform:translateY(8px);transition:.22s;z-index:70;padding:0}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+.back-top:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+@media print{.back-top{display:none}}
+@media(max-width:1020px){.back-top{right:16px;bottom:18px}}
+</style>
+</head>
+<body>
+  <div class="reading-progress" id="readingProgress"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <a href="index.html">
+        <div class="brand-mark">C++</div>
+        <div>
+          <strong>C++高级程序设计</strong>
+          <span>离线复习文档库 · 19 篇</span>
+        </div>
+      </a>
+    </div>
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input id="tocSearch" type="search" placeholder="搜索文档标题…" aria-label="搜索目录">
+      </div>
+    </div>
+    <nav class="toc" id="toc"><li class="nav-section"><div class="nav-section-title"><span>期末题复习</span><span class="nav-count">11</span></div><div class="nav-credit">23级 吴鹏均 整理</div><ul class="nav-list"><li class="nav-doc level-1 expanded" data-search="oop十问"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="OOP%E5%8D%81%E9%97%AE.html"><span class="nav-index">01</span><span class="nav-label">OOP十问</span></a></div></li><li class="nav-doc level-1 expanded" data-search="学长学姐的复习题集"><div class="nav-row"><button class="nav-caret" type="button" aria-label="折叠或展开子目录">▾</button><a class="nav-link" href="%E5%AD%A6%E9%95%BF%E5%AD%A6%E5%A7%90%E7%9A%84%E5%A4%8D%E4%B9%A0%E9%A2%98%E9%9B%86.html"><span class="nav-index">02</span><span class="nav-label">学长学姐的复习题集</span></a></div><ul class="nav-children"><li class="nav-doc level-2 expanded" data-search="复习题集2"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E5%A4%8D%E4%B9%A0%E9%A2%98%E9%9B%862.html"><span class="nav-index">03</span><span class="nav-label">复习题集2</span></a></div></li><li class="nav-doc level-2 expanded" data-search="复习题集1"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E5%A4%8D%E4%B9%A0%E9%A2%98%E9%9B%861.html"><span class="nav-index">04</span><span class="nav-label">复习题集1</span></a></div></li></ul></li><li class="nav-doc level-1 expanded" data-search="编程题"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E7%BC%96%E7%A8%8B%E9%A2%98.html"><span class="nav-index">05</span><span class="nav-label">编程题</span></a></div></li><li class="nav-doc level-1 expanded" data-search="程序理解题"><div class="nav-row"><button class="nav-caret" type="button" aria-label="折叠或展开子目录">▾</button><a class="nav-link" href="%E7%A8%8B%E5%BA%8F%E7%90%86%E8%A7%A3%E9%A2%98.html"><span class="nav-index">06</span><span class="nav-label">程序理解题</span></a></div><ul class="nav-children"><li class="nav-doc level-2 expanded active" data-search="读程序补充题"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E8%AF%BB%E7%A8%8B%E5%BA%8F%E8%A1%A5%E5%85%85%E9%A2%98.html"><span class="nav-index">07</span><span class="nav-label">读程序补充题</span></a></div></li><li class="nav-doc level-2 expanded" data-search="2003"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="2003.html"><span class="nav-index">08</span><span class="nav-label">2003</span></a></div></li><li class="nav-doc level-2 expanded" data-search="2013"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="2013.html"><span class="nav-index">09</span><span class="nav-label">2013</span></a></div></li><li class="nav-doc level-2 expanded" data-search="2020"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="2020.html"><span class="nav-index">10</span><span class="nav-label">2020</span></a></div></li></ul></li><li class="nav-doc level-1 expanded" data-search="简答题"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E7%AE%80%E7%AD%94%E9%A2%98.html"><span class="nav-index">11</span><span class="nav-label">简答题</span></a></div></li></ul></li><li class="nav-section"><div class="nav-section-title"><span>知识点复习</span><span class="nav-count">8</span></div><div class="nav-credit">23级 潘佳滨 整理</div><ul class="nav-list"><li class="nav-doc level-1 expanded" data-search="c1、c2、c3"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C1%E3%80%81C2%E3%80%81C3.html"><span class="nav-index">12</span><span class="nav-label">C1、C2、C3</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c4-datatype2"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C4-DataType2.html"><span class="nav-index">13</span><span class="nav-label">C4-DataType2</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c5-pointerfunc"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C5-PointerFunc.html"><span class="nav-index">14</span><span class="nav-label">C5-PointerFunc</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c6-function"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C6-Function.html"><span class="nav-index">15</span><span class="nav-label">C6-Function</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c7、c8-面向对象编程"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C7%E3%80%81C8-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%BC%96%E7%A8%8B.html"><span class="nav-index">16</span><span class="nav-label">C7、C8-面向对象编程</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c9-继承"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C9-%E7%BB%A7%E6%89%BF.html"><span class="nav-index">17</span><span class="nav-label">C9-继承</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c10-多态、重载"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C10-%E5%A4%9A%E6%80%81%E3%80%81%E9%87%8D%E8%BD%BD.html"><span class="nav-index">18</span><span class="nav-label">C10-多态、重载</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c11-特殊操作符重载、模板"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C11-%E7%89%B9%E6%AE%8A%E6%93%8D%E4%BD%9C%E7%AC%A6%E9%87%8D%E8%BD%BD%E3%80%81%E6%A8%A1%E6%9D%BF.html"><span class="nav-index">19</span><span class="nav-label">C11-特殊操作符重载、模板</span></a></div></li></ul></li></nav>
+    <div class="sidebar-footer">按语雀知识库目录整理</div>
+  </aside>
+  <div class="sidebar-mask" id="sidebarMask"></div>
+  <div class="main-wrap">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="打开目录">☰</button>
+      <div class="breadcrumb"><a href="index.html">总目录</a><span class="sep">/</span><span>期末题复习</span><span class="sep">/</span><span>程序理解题</span><span class="sep">/</span><b>读程序补充题</b></div>
+      <a class="source-link" href="https://wpj-pjb-talk-it.yuque.com/org-wiki-wpj-pjb-talk-it-cboci0/sbzsss/huyc9gsqt1wcwd1z" target="_blank" rel="noopener"><span class="source-text">语雀原文</span><span>↗</span></a>
+    </header>
+    <main class="content-wrap">
+      <article class="article-card">
+        <div class="doc-kicker"><span class="kicker-pill">期末题复习</span><span class="kicker-pill">↳ 程序理解题</span></div><h1 class="doc-title">读程序补充题</h1>
+        <div class="article-body"><h3 data-lake-id="O40dq" id="O40dq"><span data-lake-id="ua6535bf3" id="ua6535bf3">1题</span></h3><pre class="codeblock" data-lang="cpp"><code>class A {
+public:
+    A() {
+        a1=a2=0;
+        cout&lt;&lt;"Default constructor called.\n";
+    }
+    A(int i, int j) {
+        a1=i;
+        a2=j;
+        cout&lt;&lt;"Constructor called.\n";
+    }
+    ~A() {
+        cout&lt;&lt;"Destructor called.\n";
+    }
+    void Print() {
+        cout&lt;&lt;"a1="&lt;&lt;a1&lt;&lt;","&lt;&lt;"a2="&lt;&lt;a2&lt;&lt;endl;
+    }
+private:
+    int a1,a2;
+};
+void main() {
+    A a,b(5,8);
+    a.Print();
+    b.Print();
+}</code></pre><p data-lake-id="u40168c2a" id="u40168c2a"><span data-lake-id="u59238cec" id="u59238cec">答:</span></p><pre class="codeblock" data-lang="plain"><code>Default constructor called.
+Constructor called.
+a1=0,a2=0
+a1=5,a2=8
+Destructor called.
+Destructor called.</code></pre><p data-lake-id="u76d512c7" id="u76d512c7"><br></p><h3 data-lake-id="vkbWd" id="vkbWd"><span data-lake-id="uabb88dc4" id="uabb88dc4">2题</span></h3><pre class="codeblock" data-lang="cpp"><code>class B {
+public:
+    B() {
+        cout&lt;&lt;++b&lt;&lt;endl;
+    }
+    ~B() {
+        cout&lt;&lt;--b&lt;&lt;endl;
+    }
+    static int Getb() {
+        return b;
+    }
+private:
+    static int b;
+};
+int B::b=10;
+void main() {
+    B b1,b2,b3;
+    cout&lt;&lt;B::Getb()&lt;&lt;endl;
+}</code></pre><p data-lake-id="ue0c5866d" id="ue0c5866d"><span data-lake-id="ufcd70e4b" id="ufcd70e4b">答:</span></p><pre class="codeblock" data-lang="plain"><code>11
+12
+13
+13
+12
+11
+10
+</code></pre><p data-lake-id="uddb3d49c" id="uddb3d49c"><br></p><h3 data-lake-id="yFxXl" id="yFxXl"><span data-lake-id="u2af47f56" id="u2af47f56">3题</span></h3><pre class="codeblock" data-lang="cpp"><code>class Date {
+public:
+    Date(int y,int m,int d) {
+        year=y;
+        month=m;
+        day=d;
+    }
+    friend void Print(Date &amp;);
+private:
+    int year,month,day;
+};
+void Print(Date &amp;d) {
+    cout&lt;&lt;&lt;d.year&lt;&lt;"/"&lt;&lt;&lt;d.month&lt;&lt;"/"&lt;&lt;&lt;d.day&lt;&lt;endl;
+}
+void main() {
+    Date d1(2005,10,1),d2(2005,12,9);
+    Print(d1);
+    Print(d2);
+}</code></pre><p data-lake-id="ube18826f" id="ube18826f"><span data-lake-id="ue1ff1a80" id="ue1ff1a80">答:</span></p><pre class="codeblock" data-lang="plain"><code>2005/10/1
+2005/12/9</code></pre><p data-lake-id="ua1cae984" id="ua1cae984"><br></p><h3 data-lake-id="iNdNY" id="iNdNY"><span data-lake-id="u26681e86" id="u26681e86">4题</span></h3><pre class="codeblock" data-lang="cpp"><code>class C {
+public:
+    C(int i,int j) {
+        c1=i;c2=j;
+    }
+    void Sum(C a,C b) {
+        c1=a.c1+b.c1;
+        c2=a.c2+b.c2;
+    }
+    void Print() {
+        cout&lt;&lt;"c1="&lt;&lt;c1&lt;&lt;","&lt;&lt;"c2="&lt;&lt;c2&lt;&lt;endl;
+    }
+private:
+    int c1,c2;
+};
+void main() {
+    C a(6,9);
+    C b(a);
+    C c(b);
+    c.Sum(a,b);
+    c.Print();
+}</code></pre><p data-lake-id="ub605bd53" id="ub605bd53"><span data-lake-id="u4382ffa4" id="u4382ffa4">答:</span></p><pre class="codeblock" data-lang="plain"><code>c1=12,c2=18</code></pre><p data-lake-id="u6fab431d" id="u6fab431d"><br></p><h3 data-lake-id="KyfsM" id="KyfsM"><span data-lake-id="u9db563e6" id="u9db563e6">5题：返回数组和指针的区别（结构化部分）</span></h3><pre class="codeblock" data-lang="cpp"><code>char* GetString1(){
+    char p[] = "Hello World";
+    return p;
+}
+char* GetString2(){
+    char *p = "Hello World";
+    return p;
+}
+void main(){
+    cout&lt;&lt;"GetString1 returns:"&lt;&lt; GetString1()&lt;&lt;endl;
+    cout&lt;&lt;"GetString2 returns:"&lt;&lt; GetString2()&lt;&lt;endl;
+}</code></pre><p data-lake-id="u601358df" id="u601358df"><span data-lake-id="ueba452e6" id="ueba452e6">答案:<br></span><span data-lake-id="u298bfe95" id="u298bfe95">输出两行, 第一行</span><code data-lake-id="u94ca9d27" id="u94ca9d27"><span data-lake-id="ub0aa84ab" id="ub0aa84ab">GetString1 returns: </span></code><span data-lake-id="u009fd50f" id="u009fd50f">后面跟的是一串随机的内容, 而第二行</span><code data-lake-id="ufdfe19d4" id="ufdfe19d4"><span data-lake-id="ued022a2f" id="ued022a2f">GetString2 returns: Hello World.</span></code><span data-lake-id="u4b243f73" id="u4b243f73"><br></span><span data-lake-id="u909c6e3c" id="u909c6e3c">两个函数的区别在于</span><code data-lake-id="ubb5ccc6c" id="ubb5ccc6c"><span data-lake-id="u45275b0b" id="u45275b0b">GetString1</span></code><span data-lake-id="u95cdf29c" id="u95cdf29c">中是一个数组, 而</span><code data-lake-id="ud145c435" id="ud145c435"><span data-lake-id="uc3e12d2b" id="uc3e12d2b">GetString2</span></code><span data-lake-id="udbea8138" id="udbea8138">中是一个指针。<br></span><span data-lake-id="u08421d54" id="u08421d54">当运行到</span><code data-lake-id="ue1ded9c7" id="ue1ded9c7"><span data-lake-id="ud81ce540" id="ud81ce540">GetString1</span></code><span data-lake-id="u24fc4268" id="u24fc4268">时, </span><code data-lake-id="ub7aa5e3a" id="ub7aa5e3a"><span data-lake-id="ua6aeaee3" id="ua6aeaee3">p</span></code><span data-lake-id="u8777f635" id="u8777f635">是一个数组, 会开辟一块内存, 并拷贝</span><code data-lake-id="u35aa2272" id="u35aa2272"><span data-lake-id="u9d484beb" id="u9d484beb">"Hello World"</span></code><span data-lake-id="u03a6ea33" id="u03a6ea33">初始化该数组。接着返回数组的首地址并退出该函数。由于</span><code data-lake-id="u0c8edb0d" id="u0c8edb0d"><span data-lake-id="u017bb4b8" id="u017bb4b8">p</span></code><span data-lake-id="u70b07f36" id="u70b07f36">是</span><code data-lake-id="ud30c2da2" id="ud30c2da2"><span data-lake-id="u27c41480" id="u27c41480">GetString1</span></code><span data-lake-id="u44ceae85" id="u44ceae85">内的局部变量, 函数退出后数组内存会被释放, 因此在</span><code data-lake-id="ud525fce1" id="ud525fce1"><span data-lake-id="uf7bd1416" id="uf7bd1416">main</span></code><span data-lake-id="ubc6f8367" id="ubc6f8367">中访问该地址内容是随机的。<br></span><span data-lake-id="uc39bf9b6" id="uc39bf9b6">当运行到</span><code data-lake-id="uaf5ac309" id="uaf5ac309"><span data-lake-id="uf4b9fcd9" id="uf4b9fcd9">GetString2</span></code><span data-lake-id="u462981bc" id="u462981bc">时, </span><code data-lake-id="ua177a282" id="ua177a282"><span data-lake-id="u2299786d" id="u2299786d">p</span></code><span data-lake-id="u86829f7e" id="u86829f7e">是一个指针, 指向字符串常量区的常量字符串（全局存在，不会因函数退出释放）, 因此在</span><code data-lake-id="u6f9c0db0" id="u6f9c0db0"><span data-lake-id="uedc1e27c" id="uedc1e27c">main</span></code><span data-lake-id="u255a33e9" id="u255a33e9">中仍能通过地址得到</span><code data-lake-id="u757ffd91" id="u757ffd91"><span data-lake-id="u7d117a57" id="u7d117a57">"Hello World"</span></code><span data-lake-id="u900cf59f" id="u900cf59f">。</span></p><p data-lake-id="u8974f738" id="u8974f738"><br></p><h3 data-lake-id="U3OzT" id="U3OzT"><span data-lake-id="u1d5d3ebf" id="u1d5d3ebf">6题：缺省参数（面向对象部分）</span></h3><h4 data-lake-id="WShfN" id="WShfN"><span data-lake-id="u7548a4ab" id="u7548a4ab">子题1</span></h4><pre class="codeblock" data-lang="cpp"><code>class A{
+public:
+    virtual void Fun(int number = 10) {
+        cout &lt;&lt; "A::Fun with number " &lt;&lt; number;
+    }
+};
+class B: public A{
+public:
+    virtual void Fun(int number = 20) {
+        cout &lt;&lt; "B::Fun with number " &lt;&lt; number;
+    }
+};
+void main(){
+    B b;
+    A &amp;a = b;
+    a.Fun();
+}</code></pre><p data-lake-id="u7c5999b5" id="u7c5999b5"><span data-lake-id="u49992132" id="u49992132">答:</span></p><pre class="codeblock" data-lang="plain"><code>B::Fun with number 10</code></pre><p data-lake-id="u13633473" id="u13633473"><span data-lake-id="u1b604982" id="u1b604982">（1）</span><code data-lake-id="u2ac4af00" id="u2ac4af00"><span data-lake-id="u31e1591b" id="u31e1591b">a</span></code><span data-lake-id="u08b5e369" id="u08b5e369">是指向</span><code data-lake-id="u21a9d9ac" id="u21a9d9ac"><span data-lake-id="ue773bc3d" id="ue773bc3d">B</span></code><span data-lake-id="u2c2ff0d6" id="u2c2ff0d6">实例的</span><code data-lake-id="u1d33fb00" id="u1d33fb00"><span data-lake-id="u61ec20ed" id="u61ec20ed">A</span></code><span data-lake-id="ufde0ff57" id="ufde0ff57">类型引用，运行时调用</span><code data-lake-id="u5d4a225b" id="u5d4a225b"><span data-lake-id="uc269e8e2" id="uc269e8e2">B::Fun</span></code><span data-lake-id="u39eba754" id="u39eba754">；但缺省参数在编译期确定，编译器仅识别</span><code data-lake-id="u0b1dc154" id="u0b1dc154"><span data-lake-id="u4a7fd9e2" id="u4a7fd9e2">a</span></code><span data-lake-id="ue92079b6" id="ue92079b6">为</span><code data-lake-id="u54b7ea4e" id="u54b7ea4e"><span data-lake-id="u7155c868" id="u7155c868">A</span></code><span data-lake-id="ue75d50ed" id="ue75d50ed">类型，因此缺省参数取</span><code data-lake-id="u3976bda2" id="u3976bda2"><span data-lake-id="ufb98e57e" id="ufb98e57e">A::Fun</span></code><span data-lake-id="u00f97d06" id="u00f97d06">的</span><code data-lake-id="ue9dc6d74" id="ue9dc6d74"><span data-lake-id="u1bdf7197" id="u1bdf7197">10</span></code><span data-lake-id="u2bafdbff" id="u2bafdbff">。<br></span><span data-lake-id="u60528dee" id="u60528dee">（2）缺省参数值在</span><strong><span data-lake-id="u62b3ed70" id="u62b3ed70">编译期</span></strong><span data-lake-id="u5be17fdd" id="u5be17fdd">确定，而虚函数调用的类型在</span><strong><span data-lake-id="u7ab2e553" id="u7ab2e553">运行期</span></strong><span data-lake-id="u16cb0d2a" id="u16cb0d2a">确定。</span></p><p data-lake-id="u890913d5" id="u890913d5"><br></p><h4 data-lake-id="l78JD" id="l78JD"><span data-lake-id="uf0893785" id="uf0893785">子题2</span></h4><pre class="codeblock" data-lang="cpp"><code>class A{
+public:
+    virtual void fun1() {
+        cout&lt;&lt;"调用A::fun1()\n";
+    }
+    void fun2() {
+        fun1();
+    }
+};
+class B:public A{
+public:
+    void fun1() {
+        cout&lt;&lt;"调用B::fun1()\n";
+    }
+};
+void print(A&amp; a) {
+    a.fun1();
+}
+void main() {
+    A a,*pa;
+    B b;
+    b.fun1();
+    pa=&amp;a;
+    pa-&gt;fun1();
+    pa=&amp;b;
+    pa-&gt;fun1();
+    print(a);
+    print(b);
+}</code></pre><p data-lake-id="uded70588" id="uded70588"><span data-lake-id="u999c03b6" id="u999c03b6">答案:</span></p><pre class="codeblock" data-lang="plain"><code>调用B::fun1()
+调用A::fun1()
+调用B::fun1()
+调用A::fun1()
+调用B::fun1()</code></pre><p data-lake-id="u23b4dd40" id="u23b4dd40"><br></p><h3 data-lake-id="qDLRP" id="qDLRP"><span data-lake-id="u7e0328c8" id="u7e0328c8">7题：二维数组</span></h3><pre class="codeblock" data-lang="cpp"><code>void main() {
+    int m[3][3]={{1}, {2}, {3}}, n[3][3]={1,2,3};//未声明全都为0
+    cout &lt;&lt; m[1][0]+n[0][2] &lt;&lt; endl;
+    cout &lt;&lt; m[0][1]+n[1][0] &lt;&lt; endl;
+}</code></pre><p data-lake-id="u6acfbaaa" id="u6acfbaaa"><span data-lake-id="u0d537409" id="u0d537409">答:</span></p><pre class="codeblock" data-lang="plain"><code>5
+0</code></pre><p data-lake-id="u1ea9b643" id="u1ea9b643"><br></p><h3 data-lake-id="rxLy9" id="rxLy9"><span data-lake-id="uaccecf9a" id="uaccecf9a">8题：数组、字符串的比较</span></h3><pre class="codeblock" data-lang="cpp"><code>void main() {
+    char str1[] = "abc";
+    char str2[] = "abc";
+    const char str3[] = "abc";
+    const char str4[] = "abc";
+    const char *str5 = "abc";
+    const char *str6 = "abc";
+    char *str7 = "abc";
+    char *str8 = "abc";
+    cout &lt;&lt; (str1 == str2) &lt;&lt; endl;
+    cout &lt;&lt; (str3 == str4) &lt;&lt; endl;
+    cout &lt;&lt; (str5 == str6) &lt;&lt; endl;
+    cout &lt;&lt; (str7 == str8) &lt;&lt; endl;
+}</code></pre><p data-lake-id="u326a3f38" id="u326a3f38"><span data-lake-id="ua254e7b9" id="ua254e7b9">答:<br></span><code data-lake-id="u4ab83981" id="u4ab83981"><span data-lake-id="u9ab9ca22" id="u9ab9ca22">str1、str2、str3、str4</span></code><span data-lake-id="uedfb62d5" id="uedfb62d5">是数组（各有独立内存）；</span><code data-lake-id="u3330d15c" id="u3330d15c"><span data-lake-id="ua243e0d3" id="ua243e0d3">str5、str6、str7、str8</span></code><span data-lake-id="u9947ee29" id="u9947ee29">是指针（指向字符串常量区的同一地址）。</span><code data-lake-id="u4da2ed6b" id="u4da2ed6b"><span data-lake-id="u168496b5" id="u168496b5">const</span></code><span data-lake-id="ufc2d2a1e" id="ufc2d2a1e">仅限制指针权限，不改变存储区域。</span></p><p data-lake-id="uc5d8864f" id="uc5d8864f"><br></p><h3 data-lake-id="dC7Wm" id="dC7Wm"><span data-lake-id="uc30f1bd0" id="uc30f1bd0">9题：数组、指针</span></h3><pre class="codeblock" data-lang="cpp"><code>void main() {
+    int a[5]={1,2,3,4,5};
+    int *ptr=a+1;
+    cout &lt;&lt; *(a+1) &lt;&lt; ", " &lt;&lt; *(ptr-1) &lt;&lt; endl;
+    // &amp;a+1是数组整体偏移，非首地址+1
+}</code></pre><p data-lake-id="uf435b555" id="uf435b555"><span data-lake-id="u574dd69c" id="u574dd69c">答:</span></p><pre class="codeblock" data-lang="plain"><code>2,1</code></pre><p data-lake-id="u3c341b0a" id="u3c341b0a"><code data-lake-id="ub338fe3a" id="ub338fe3a"><span data-lake-id="uccb7e0be" id="uccb7e0be">*(a+1)</span></code><span data-lake-id="u9f0a7921" id="u9f0a7921">对应</span><code data-lake-id="u4f793226" id="u4f793226"><span data-lake-id="u68090b4b" id="u68090b4b">a[1]</span></code><span data-lake-id="u8f55ee1d" id="u8f55ee1d">，</span><code data-lake-id="u7e61e717" id="u7e61e717"><span data-lake-id="ucf62ed03" id="ucf62ed03">*(ptr-1)</span></code><span data-lake-id="ud7994d4d" id="ud7994d4d">对应</span><code data-lake-id="uad462ab5" id="uad462ab5"><span data-lake-id="u49123435" id="u49123435">a[4]</span></code><span data-lake-id="u6ba46bcc" id="u6ba46bcc">。</span></p><p data-lake-id="u99881407" id="u99881407"><br></p><h3 data-lake-id="FuInr" id="FuInr"><span data-lake-id="u1a249a44" id="u1a249a44">10题：成员变量初始化</span></h3><pre class="codeblock" data-lang="cpp"><code>class base{
+private:
+    int m_i;
+    int m_j;
+public:
+    base(int i, int j):m_i(i),m_j(m_i) {} // 注：原代码存在错误（m_j(m_j)）
+    base(int j0) : m_j(j0) {}
+    int get_i() { return m_i; }
+    int get_j() { return m_j; }
+};
+void main() {
+    base obj(9,8);
+    cout &lt;&lt; obj.get_i() &lt;&lt; endl&lt;&lt;obj.get_j() &lt;&lt; endl;
+}</code></pre><p data-lake-id="u5020605d" id="u5020605d"><span data-lake-id="u87ad8d91" id="u87ad8d91">答:<br></span><span data-lake-id="u3e00ad08" id="u3e00ad08">输出第一个为随机数，第二个是98。<br></span><span data-lake-id="u1faea0fe" id="u1faea0fe">解析: 成员变量初始化顺序由</span><strong><span data-lake-id="u374106d6" id="u374106d6">声明顺序</span></strong><span data-lake-id="u2e75f83e" id="u2e75f83e">决定（先</span><code data-lake-id="u6ac422c2" id="u6ac422c2"><span data-lake-id="ud5bd90b5" id="ud5bd90b5">m_i</span></code><span data-lake-id="u4c704350" id="u4c704350">后</span><code data-lake-id="u9c246fc7" id="u9c246fc7"><span data-lake-id="u19b302e4" id="u19b302e4">m_j</span></code><span data-lake-id="u6b13f596" id="u6b13f596">）；原代码中</span><code data-lake-id="u2fe5b83c" id="u2fe5b83c"><span data-lake-id="uacfe72c5" id="uacfe72c5">m_j(m_j)</span></code><span data-lake-id="uaf3394f7" id="uaf3394f7">是未初始化的自引用，导致</span><code data-lake-id="u857b52b9" id="u857b52b9"><span data-lake-id="u50f0b1f7" id="u50f0b1f7">m_i</span></code><span data-lake-id="u2de7d742" id="u2de7d742">被赋予随机值。</span></p><p data-lake-id="ucf168148" id="ucf168148"><br></p><h3 data-lake-id="VPa29" id="VPa29"><span data-lake-id="ufa85319f" id="ufa85319f">11题：变量值</span></h3><pre class="codeblock" data-lang="cpp"><code>void main() {
+    int x = 9999;
+    int countx=0;
+    while(x){
+        x = x &amp; (x-1);
+        countx++;
+    }
+    cout &lt;&lt; countx &lt;&lt; endl;
+}</code></pre><p data-lake-id="ua5ddc255" id="ua5ddc255"><span data-lake-id="ucf067927" id="ucf067927">答:</span></p><pre class="codeblock" data-lang="plain"><code>8</code></pre><p data-lake-id="ufcef3abd" id="ufcef3abd"><span data-lake-id="u88a73903" id="u88a73903">解析: </span><code data-lake-id="u7d861573" id="u7d861573"><span data-lake-id="u08b2ada0" id="u08b2ada0">countx</span></code><span data-lake-id="ud7de8450" id="ud7de8450">是</span><code data-lake-id="u0b64d543" id="u0b64d543"><span data-lake-id="ud35c9c1c" id="ud35c9c1c">x</span></code><span data-lake-id="u55cc4224" id="u55cc4224">二进制中</span><code data-lake-id="u3830ee81" id="u3830ee81"><span data-lake-id="udaab7ebe" id="udaab7ebe">1</span></code><span data-lake-id="u0551050d" id="u0551050d">的个数（9999的二进制含8个1）。</span></p><p data-lake-id="u4c397a20" id="u4c397a20"><br></p><h3 data-lake-id="WqHKZ" id="WqHKZ"><span data-lake-id="u7ae44452" id="u7ae44452">12题：class S</span></h3><pre class="codeblock" data-lang="cpp"><code>class S {
+public:
+    S() { PC=0; }
+    S(S &amp;s) {
+        PC=s.PC;
+        for(int i=0;i&lt;PC;i++)
+            elems[i]=s.elems[i];
+    }
+    void isEmpty() { PC==0; }
+    int isMemberOf(int n);
+    void Add(int n);
+    void Print();
+private:
+    int elems[100],PC;
+};
+int S::isMemberOf(int n) {
+    for(int i=0;i&lt;PC;i++)
+        if(elems[i]==n)
+            return 1;
+    return 0;
+}
+int S::Add(int n) {
+    if(isMemberOf(n))
+        return 1;
+    else if(PC==100)
+        return 1;
+    else {
+        PC++;
+        elems[PC-1]=n;
+        return 1;
+    }
+}
+void S::Print() {
+    cout&lt;&lt;"{";
+    for(int i=0;i&lt;PC-1;i++)
+        cout&lt;&lt;elems[i]&lt;&lt;",";
+    if(PC&gt;0)
+        cout&lt;&lt;elems[PC-1];
+    cout&lt;&lt;"}"&lt;&lt;endl;
+}
+void main() {
+    S a;
+    cout&lt;&lt;a.isEmpty()&lt;&lt;endl;
+    a.Print();
+    S b;
+    for(int i=1;i&lt;=5;i++)
+        b.Add(i);
+    b.Print();
+    cout&lt;&lt;b.isMemberOf(3)&lt;&lt;endl;
+    cout&lt;&lt;b.isEmpty()&lt;&lt;endl;
+    for(int i=6;i&lt;=10;i++)
+        b.Add(i);
+    S c(b);
+    c.Print();
+}</code></pre><p data-lake-id="u3910ae35" id="u3910ae35"><span data-lake-id="ub4689cc5" id="ub4689cc5">答:</span></p><pre class="codeblock" data-lang="plain"><code>1
+{}
+{1,2,3,4,5}
+1
+0
+{1,2,3,4,5,6,7,8,9,10}</code></pre><p data-lake-id="u4ee844f0" id="u4ee844f0"><br></p><h3 data-lake-id="Dyzpy" id="Dyzpy"><span data-lake-id="u10ac68a3" id="u10ac68a3">13题：class A</span></h3><pre class="codeblock" data-lang="cpp"><code>class A {
+public:
+    A(int i) {
+        a=i;
+    }
+    A() {
+        a=0;
+        cout&lt;&lt;"Default constructor called."&lt;&lt;a&lt;&lt;endl;
+    }
+    ~A() {
+        cout&lt;&lt;"Destructor called."&lt;&lt;a&lt;&lt;endl;
+    }
+    void Print() {
+        cout&lt;&lt;a&lt;&lt;endl;
+    }
+private:
+    int a;
+};
+void main() {
+    A a[4],*p;
+    int n=1;
+    p=a;
+    for(int i=0;i&lt;4;i++)
+        a[i]=A(n++);
+    for(int j=0;j&lt;4;j++)
+        (p+j)-&gt;Print();
+}</code></pre><p data-lake-id="u2c701944" id="u2c701944"><span data-lake-id="u9625852b" id="u9625852b">答:</span></p><pre class="codeblock" data-lang="plain"><code>Default constructor called. 0
+Default constructor called. 0
+Default constructor called. 0
+Default constructor called. 0
+2
+3
+4
+5
+Destructor called. 5
+Destructor called. 4
+Destructor called. 3
+Destructor called. 2
+2
+3
+4
+5
+Destructor called. 5
+Destructor called. 4
+Destructor called. 3
+Destructor called. 2</code></pre><p data-lake-id="u540bb53c" id="u540bb53c"><br></p><h3 data-lake-id="mNeUm" id="mNeUm"><span data-lake-id="u8357e4d1" id="u8357e4d1">14题：class B</span></h3><pre class="codeblock" data-lang="cpp"><code>class B {
+public:
+    B(int i) {
+        b=i;
+    }
+    B() {
+        b=0;
+        cout&lt;&lt;"Default constructor called."&lt;&lt;b&lt;&lt;endl;
+    }
+    ~B() {
+        cout&lt;&lt;"Destructor called."&lt;&lt;b&lt;&lt;endl;
+    }
+    void Print() {
+        cout&lt;&lt;b&lt;&lt;endl;
+    }
+private:
+    int b;
+};
+void main() {
+    B *pb[4];
+    int n=1;
+    for(int i=0;i&lt;4;i++)
+        pb[i]=new B(n++);
+    for(int j=0;j&lt;4;j++)
+        pb[j]-&gt;Print();
+    for(int k=0;k&lt;4;k++)
+        delete *(pb+k);
+}</code></pre><p data-lake-id="u6058b64d" id="u6058b64d"><span data-lake-id="u126ae0c9" id="u126ae0c9">答:</span></p><pre class="codeblock" data-lang="plain"><code>1
+2
+3
+4
+Destructor called. 1
+Destructor called. 2
+Destructor called. 3
+Destructor called. 4</code></pre><p data-lake-id="ub2f8aff4" id="ub2f8aff4"><br></p><h3 data-lake-id="ZpKoN" id="ZpKoN"><span data-lake-id="ubb731a3d" id="ubb731a3d">15题：class C</span></h3><pre class="codeblock" data-lang="cpp"><code>class C {
+public:
+    C(int i) {
+        c=i;
+    }
+    C() {
+        c=0;
+        cout&lt;&lt;"Default constructor called."&lt;&lt;c&lt;&lt;endl;
+    }
+    ~C() {
+        cout&lt;&lt;"Destructor called."&lt;&lt;c&lt;&lt;endl;
+    }
+    void Print() {
+        cout&lt;&lt;c&lt;&lt;endl;
+    }
+private:
+    int c;
+};
+void main() {
+    C *p;
+    C *p1[4];
+    int n=1;
+    for(int i=0;i&lt;4;i++)
+        p1[i]=new C(n++);
+    for(int j=0;j&lt;4;j++)
+        p1[j]-&gt;Print();
+    delete []p;
+}</code></pre><p data-lake-id="ue9ac72d6" id="ue9ac72d6"><span data-lake-id="u5196c170" id="u5196c170">答:</span></p><pre class="codeblock" data-lang="plain"><code>Default constructor called. 0
+Default constructor called. 0
+Default constructor called. 0
+Default constructor called. 0
+1
+2
+3
+4
+Destructor called. 1
+Destructor called. 2
+Destructor called. 3
+Destructor called. 4
+1
+2
+3
+4</code></pre><h3 data-lake-id="XD26U" id="XD26U"><span data-lake-id="uf81dd8b0" id="uf81dd8b0">17题</span></h3><pre class="codeblock" data-lang="cpp"><code>class D {
+public:
+    D() {
+        d1=d2=0;
+        cout&lt;&lt;"Default constructor called.\n";
+    }
+    D(int i,int j) {
+        d1=i; d2=j;
+        cout&lt;&lt;"Constructor called."&lt;&lt;"d1="&lt;&lt;&lt;d1&lt;&lt;","&lt;&lt;"d2="&lt;&lt;&lt;d2&lt;&lt;endl;
+    }
+    ~D() {
+        cout&lt;&lt;"Destructor called."&lt;&lt;"d1="&lt;&lt;&lt;d1&lt;&lt;" "&lt;&lt;"d2="&lt;&lt;&lt;d2&lt;&lt;endl;
+    }
+    void Set(int i,int j) {
+        d1=i; d2=j;
+    }
+private:
+    int d1,d2;
+};
+void main() {
+    int n[10]={0};
+    D d[4]={D(5,7),D(3,6),D(7,9),D(1,4)};
+    for(int i=0;i&lt;4;i++)
+        d[i].Set(n[i],i+1);
+}</code></pre><p data-lake-id="u4a39c4bc" id="u4a39c4bc"><span data-lake-id="ua769399d" id="ua769399d">答:</span></p><pre class="codeblock" data-lang="plain"><code>Constructor called.d1=5,d2=7
+Constructor called.d1=3,d2=6
+Constructor called.d1=7,d2=9
+Constructor called.d1=1,d2=4
+Destructor called.d1=13,d2=23
+Destructor called.d1=12,d2=22
+Destructor called.d1=11,d2=21
+Destructor called.d1=10,d2=20</code></pre><p data-lake-id="ud6451ec1" id="ud6451ec1"><br></p><h3 data-lake-id="jUsRb" id="jUsRb"><span data-lake-id="u3c313931" id="u3c313931">18题</span></h3><pre class="codeblock" data-lang="cpp"><code>class E {
+public:
+    E(int i,int j) {
+        e1=i; e2=j;
+        cout&lt;&lt;"Constructor called."&lt;&lt;"e1="&lt;&lt;&lt;e1&lt;&lt;","&lt;&lt;"e2="&lt;&lt;&lt;e2&lt;&lt;endl;
+    }
+    void Fun(E *e) {
+        e1=e-&gt;e1;
+        e2=e-&gt;e2;
+        cout&lt;&lt;"Constructor called."&lt;&lt;"e1="&lt;&lt;&lt;e1&lt;&lt;","&lt;&lt;"e2="&lt;&lt;&lt;e2&lt;&lt;endl;
+    }
+    void Fun(E &amp;e) {
+        e1=e.e1;
+        e2=e.e2;
+        cout&lt;&lt;"In Fun(E &amp;e), "&lt;&lt;"e1="&lt;&lt;&lt;e1&lt;&lt;","&lt;&lt;"e2="&lt;&lt;&lt;e2&lt;&lt;endl;
+    }
+private:
+    int e1,e2;
+};
+void main() {
+    E a(5,6),b(3,4);
+    a.Fun(&amp;b);
+    b.Fun(a);
+}</code></pre><p data-lake-id="u21174786" id="u21174786"><span data-lake-id="uca371f1a" id="uca371f1a">答:</span></p><pre class="codeblock" data-lang="plain"><code>Constructor called.e1=5,e2=6
+Constructor called.e1=3,e2=4
+Fun(E *e), e1=3,e2=4
+In Fun(E &amp;e), e1=3,e2=4</code></pre><p data-lake-id="u76cb4913" id="u76cb4913"><br></p><h3 data-lake-id="AZdfj" id="AZdfj"><span data-lake-id="uca7f66ad" id="uca7f66ad">19题</span></h3><pre class="codeblock" data-lang="cpp"><code>class F {
+public:
+    class G {
+    public:
+        G() {}
+        G(int i) { g=i; }
+        int GetValue() { return g; }
+        void Print(F *p);
+    private:
+        int g;
+    };
+    friend class G;
+    F(int i,int j):m_g(i) {
+        f=j;
+    }
+private:
+    int f;
+    G m_g;
+};
+void F::G::Print(F *p) {
+    cout&lt;&lt;p-&gt;f&lt;&lt;endl;
+}
+void main() {
+    F::G g;
+    F f(g,10);
+    f.m_g.Print(&amp;f);
+    cout&lt;&lt;g.GetValue()&lt;&lt;endl;
+}</code></pre><p data-lake-id="u5ca66208" id="u5ca66208"><span data-lake-id="ud2b0b200" id="ud2b0b200">答:</span></p><pre class="codeblock" data-lang="plain"><code>10
+5</code></pre><p data-lake-id="u1c1c7b52" id="u1c1c7b52"><br></p><h3 data-lake-id="sXKDO" id="sXKDO"><span data-lake-id="ucf187335" id="ucf187335">20题</span></h3><pre class="codeblock" data-lang="cpp"><code>class A {
+public:
+    A(int i,int j) {
+        a1=i; a2=j;
+    }
+    void Move(int x,int y) {
+        a1+=x; a2+=y;
+    }
+    void Print() {
+        cout&lt;&lt;"("&lt;&lt;a1&lt;&lt;","&lt;&lt;a2&lt;&lt;")"&lt;&lt;endl;
+    }
+private:
+    int a1,a2;
+};
+class B:private A {
+public:
+    B(int i,int j,int k,int l):A(i,j) {
+        b1=k; b2=l;
+    }
+    void Print() {
+        cout&lt;&lt;b1&lt;&lt;","&lt;&lt;b2&lt;&lt;endl;
+    }
+    void fun() {
+        A::Print();
+    }
+    void Move(int x,int y) {
+        A::Move(x,y);
+    }
+private:
+    int b1,b2;
+};
+void main() {
+    A a(11,12);
+    a.Print();
+    B b(31,32,33,34);
+    b.Print();
+    b.Move(5,8);
+    b.fun();
+}</code></pre><p data-lake-id="u3afbf07d" id="u3afbf07d"><span data-lake-id="u54ec2403" id="u54ec2403">答:</span></p><pre class="codeblock" data-lang="plain"><code>(11,12)
+31,32
+(36,40)</code></pre><p data-lake-id="u4078c619" id="u4078c619"><br></p><h3 data-lake-id="JidTh" id="JidTh"><span data-lake-id="u18863989" id="u18863989">21题</span></h3><pre class="codeblock" data-lang="cpp"><code>class A {
+public:
+    A(int i,int j) {
+        a1=i; a2=j;
+    }
+    void Move(int x,int y) {
+        a1+=x; a2+=y;
+    }
+    int Geta1() {
+        return a1;
+    }
+    int Geta2() {
+        return a2;
+    }
+private:
+    int a1,a2;
+};
+class B:public A {
+public:
+    void Init(int i,int j,int k,int l) {
+        A::Init(i,j);
+        b1=k;
+        b2=l;
+    }
+    void Move(int x,int y) {
+        b1+=x; b2+=y;
+    }
+    int Getb1() {
+        return b1;
+    }
+    int Getb2() {
+        return b2;
+    }
+private:
+    int b1,b2;
+};
+class C:public B {
+public:
+    void fun() {
+        Move(10,15);
+    }
+};
+void main() {
+    C c;
+    c.Init(11,12,13,14);
+    c.fun();
+    cout&lt;&lt;c.Geta1()&lt;&lt;" "&lt;&lt;c.Geta2()&lt;&lt;" "&lt;&lt;c.Getb1()&lt;&lt;" "&lt;&lt;c.Getb2()&lt;&lt;endl;
+}</code></pre><p data-lake-id="u5a001422" id="u5a001422"><span data-lake-id="u5246a2af" id="u5246a2af">答:</span></p><pre class="codeblock" data-lang="plain"><code>11,12,23,29</code></pre><p data-lake-id="u6df2bf75" id="u6df2bf75"><br></p><h3 data-lake-id="Iqiu8" id="Iqiu8"><span data-lake-id="u4e46056d" id="u4e46056d">22题</span></h3><pre class="codeblock" data-lang="cpp"><code>class A {
+public:
+    A(int i):a(i) {
+        cout&lt;&lt;"A::constructor called.\n";
+    }
+    ~A() {
+        cout&lt;&lt;"A::Destructor called.\n";
+    }
+    void Print() {
+        cout&lt;&lt;a&lt;&lt;endl;
+    }
+    int Geta() {
+        return a;
+    }
+private:
+    int a;
+};
+class B:public A {
+public:
+    B(int i=0,int j=0):A(i),b(j+i) {
+        cout&lt;&lt;"B::Constructor called.\n";
+    }
+    ~B() {
+        cout&lt;&lt;"B::Destructor called.\n";
+    }
+    void Print() {
+        A::Print();
+        cout&lt;&lt;b&lt;&lt;","&lt;&lt;A::Geta()&lt;&lt;endl;
+    }
+private:
+    int b;
+    A a;
+};
+void main() {
+    B b1(8),b2(12,15);
+    b1.Print();
+    b2.Print();
+}</code></pre><p data-lake-id="u58c46297" id="u58c46297"><span data-lake-id="u125f3d05" id="u125f3d05">答:</span></p><pre class="codeblock" data-lang="plain"><code>A::constructor called.
+A::constructor called.
+B::Constructor called.
+A::constructor called.
+A::constructor called.
+B::Constructor called.
+8
+8,8
+12
+15,12
+B::Destructor called.
+A::Destructor called.
+A::Destructor called.
+B::Destructor called.
+A::Destructor called.
+A::Destructor called.</code></pre><p data-lake-id="u1d711f44" id="u1d711f44"><br></p><h3 data-lake-id="HYZKb" id="HYZKb"><span data-lake-id="uf3cb6aef" id="uf3cb6aef">23题</span></h3><pre class="codeblock" data-lang="cpp"><code>class A {
+public:
+    A(int i) {
+        cout&lt;&lt;"Constructor in A."&lt;&lt;&lt;i&lt;&lt;endl;
+    }
+    ~A() {
+        cout&lt;&lt;"Destructor in A.\n";
+    }
+};
+class B {
+public:
+    B(int i) {
+        cout&lt;&lt;"Constructor in B."&lt;&lt;&lt;i&lt;&lt;endl;
+    }
+    ~B() {
+        cout&lt;&lt;"Destructor in B.\n";
+    }
+};
+class C {
+public:
+    C(int i) {
+        cout&lt;&lt;"Constructor in C."&lt;&lt;&lt;i&lt;&lt;endl;
+    }
+    ~C() {
+        cout&lt;&lt;"Destructor in C.\n";
+    }
+};
+class D:public A,public B,public C {
+public:
+    D(int i,int j,int k,int l):A(i),B(j),C(k),x(l) {
+        cout&lt;&lt;"Constructor in D."&lt;&lt;l&lt;&lt;endl;
+    }
+    ~D() {
+        cout&lt;&lt;"Destructor in D.\n";
+    }
+private:
+    A a;
+};
+void main() {
+    D d(3,4,5,6);
+}</code></pre><p data-lake-id="u8ed63ae3" id="u8ed63ae3"><span data-lake-id="u52167b2e" id="u52167b2e">答:</span></p><pre class="codeblock" data-lang="plain"><code>Constructor in A.3
+Constructor in B.4
+Constructor in C.5
+Constructor in A.6
+Constructor in D.6
+Destructor in D.
+Destructor in A.
+Destructor in C.
+Destructor in B.
+Destructor in A.</code></pre><p data-lake-id="u22d05762" id="u22d05762"><br></p><h3 data-lake-id="vV9oh" id="vV9oh"><span data-lake-id="ub3712d07" id="ub3712d07">24题</span></h3><pre class="codeblock" data-lang="cpp"><code>class Matrix {
+public:
+    Matrix(int r,int c) {
+        row=r;
+        col=c;
+        elem=new double[row*col];
+    }
+    double &amp; operator()(int x,int y) {
+        return elem[x*col+y];
+    }
+    ~Matrix() {
+        delete[] elem;
+    }
+    void print(int i) {
+        cout&lt;&lt;elem[i];
+    }
+private:
+    double *elem;
+    int row,col;
+};
+void main() {
+    Matrix m(3,4);
+    for(int i=0;i&lt;3;i++)
+        for(int j=0;j&lt;4;j++)
+            m(i,j)=i*4+j;
+    for(int i=0;i&lt;3;i++) {
+        for(int j=0;j&lt;4;j++) {
+            m.print(i*4+j);
+            cout&lt;&lt;" ";
+        }
+        cout&lt;&lt;endl;
+    }
+}</code></pre><p data-lake-id="u4e2fd1a0" id="u4e2fd1a0"><span data-lake-id="uedf61784" id="uedf61784">答:</span></p><pre class="codeblock" data-lang="plain"><code>0 1 2 3 
+4 5 6 7 
+8 9 10 11</code></pre><p data-lake-id="u737dc7fb" id="u737dc7fb"><br></p><h3 data-lake-id="Xs9cL" id="Xs9cL"><span data-lake-id="u615654b7" id="u615654b7">25题</span></h3><pre class="codeblock" data-lang="cpp"><code>class A {
+public:
+    virtual void fun() {
+        cout&lt;&lt;"A::fun() called.\n";
+    }
+};
+class B:public A {
+public:
+    void fun() {
+        cout&lt;&lt;"B::fun() called.\n";
+    }
+};
+void flintup(A *pa) {
+    pa-&gt;fun();
+}
+void main() {
+    A *pa=new A;
+    flintup(pa);
+    B *pb=new B;
+    flintup(pb);
+}</code></pre><p data-lake-id="ua5a06593" id="ua5a06593"><span data-lake-id="u5e2efd22" id="u5e2efd22">答:</span></p><pre class="codeblock" data-lang="plain"><code>A::fun() called.
+B::fun() called.</code></pre><p data-lake-id="ubf428125" id="ubf428125"><br></p><h3 data-lake-id="AIdUl" id="AIdUl"><span data-lake-id="u3c94757f" id="u3c94757f">26题</span></h3><pre class="codeblock" data-lang="cpp"><code>class A {
+public:
+    A() {
+        ver='A';
+    }
+    virtual void print() {
+        cout&lt;&lt;"The A version "&lt;&lt;ver&lt;&lt;endl;
+    }
+protected:
+    char ver;
+};
+class B1:public A {
+public:
+    B1(int i) {
+        info=i; ver='B';
+    }
+    void print() {
+        cout&lt;&lt;"The B1 info: "&lt;&lt;info&lt;&lt;" version "&lt;&lt;ver&lt;&lt;endl;
+    }
+private:
+    int info;
+};
+class B2:public A {
+public:
+    B2(int i) {
+        info=i; ver='B';
+    }
+    void print() {
+        cout&lt;&lt;"The B2 info: "&lt;&lt;info&lt;&lt;" version "&lt;&lt;ver&lt;&lt;endl;
+    }
+private:
+    int info;
+};
+class B3:public B1 {
+public:
+    B3(int i):B1(i) {
+        info=i; ver='C';
+    }
+    void print() {
+        cout&lt;&lt;"The B3 info: "&lt;&lt;info&lt;&lt;" version "&lt;&lt;ver&lt;&lt;endl;
+    }
+private:
+    int info;
+};
+void print_info(A *pa) {
+    pa-&gt;print();
+}
+void main() {
+    A a;
+    B1 b1(14);
+    B2 b2(88);
+    B3 b3(65);
+    print_info(&amp;a);
+    print_info(&amp;b1);
+    print_info(&amp;b2);
+    print_info(&amp;b3);
+}</code></pre><p data-lake-id="u68a99669" id="u68a99669"><span data-lake-id="u8693e8dc" id="u8693e8dc">答:</span></p><pre class="codeblock" data-lang="plain"><code>The A version A
+The B1 info: 14 version B
+The B2 info: 88 version B
+The B3 info: 65 version C</code></pre><p data-lake-id="u3bce55d0" id="u3bce55d0"><br></p><h3 data-lake-id="KIPa4" id="KIPa4"><span data-lake-id="uba828e19" id="uba828e19">27题</span></h3><pre class="codeblock" data-lang="cpp"><code>class B {
+public:
+    virtual void fun1() {
+        cout&lt;&lt;"B::fun1().\n";
+    }
+    virtual void fun2() {
+        cout&lt;&lt;"B::fun2().\n";
+    }
+    void fun3() {
+        cout&lt;&lt;"B::fun3().\n";
+    }
+    void fun4() {
+        cout&lt;&lt;"B::fun4().\n";
+    }
+};
+class D:public B {
+public:
+    void fun1() {
+        cout&lt;&lt;"D::fun1().\n";
+    }
+    void fun2() {
+        cout&lt;&lt;"D::fun2().\n";
+    }
+    void fun3() {
+        cout&lt;&lt;"D::fun3().\n";
+    }
+    void fun4() {
+        cout&lt;&lt;"D::fun4().\n";
+    }
+};
+void main() {
+    B *pb;
+    D d;
+    pb=&amp;d;
+    pb-&gt;fun1();
+    pb-&gt;fun2();
+    pb-&gt;fun3();
+    pb-&gt;fun4();
+}</code></pre><p data-lake-id="uc9102e9d" id="uc9102e9d"><span data-lake-id="ue2febe37" id="ue2febe37">答:</span></p><pre class="codeblock" data-lang="plain"><code>D::fun1().
+D::fun2().
+B::fun3().
+B::fun4().</code></pre><p data-lake-id="u3d6cbfe7" id="u3d6cbfe7"><br></p><h3 data-lake-id="ndHOu" id="ndHOu"><span data-lake-id="u40d2c033" id="u40d2c033">28题</span></h3><pre class="codeblock" data-lang="cpp"><code>class A {
+public:
+    A() {
+        cout&lt;&lt;"In A cons.\n";
+    }
+    virtual ~A() {
+        cout&lt;&lt;"In A des.\n";
+    }
+    virtual void f1() {
+        cout&lt;&lt;"In A f1().\n";
+    }
+    void f2() {
+        f1();
+    }
+};
+class B:public A {
+public:
+    B() {
+        cout&lt;&lt;"In B cons.\n";
+    }
+    ~B() {
+        cout&lt;&lt;"In B des.\n";
+    }
+};
+class C:public B {
+public:
+    C() {
+        cout&lt;&lt;"In C cons.\n";
+    }
+    ~C() {
+        cout&lt;&lt;"In C des.\n";
+    }
+    void f1() {
+        cout&lt;&lt;"In C f1().\n";
+    }
+};
+void main() {
+    A *pa=new C;
+    pa-&gt;f2();
+    delete pa;
+}</code></pre><p data-lake-id="u7f35cb33" id="u7f35cb33"><span data-lake-id="u1e707490" id="u1e707490">答:</span></p><pre class="codeblock" data-lang="plain"><code>In A cons.
+In B cons.
+In C cons.
+In C f1().
+In C des.
+In B des.
+In A des.</code></pre><p data-lake-id="u370b96ed" id="u370b96ed"><br></p><h3 data-lake-id="cWbgs" id="cWbgs"><span data-lake-id="u051a417d" id="u051a417d">29题</span></h3><pre class="codeblock" data-lang="cpp"><code>class A {
+public:
+    virtual void print()=0;
+};
+class B:public A {
+public:
+    void print() {
+        cout&lt;&lt;"In B print().\n";
+    }
+};
+class C:public B {
+public:
+    void print() {
+        cout&lt;&lt;"In C print().\n";
+    }
+};
+void fun(A *pa) {
+    pa-&gt;print();
+}
+void main() {
+    A *pa;
+    B b;
+    C c;
+    pa=&amp;b;
+    fun(pa);
+    pa=&amp;c;
+    fun(pa);
+}</code></pre><p data-lake-id="u26b4dffc" id="u26b4dffc"><span data-lake-id="u2e5171f6" id="u2e5171f6">答:</span></p><pre class="codeblock" data-lang="plain"><code>In B print().
+In C print().</code></pre></div>
+        <nav class="pager" aria-label="文档翻页"><a class="prev" href="%E7%A8%8B%E5%BA%8F%E7%90%86%E8%A7%A3%E9%A2%98.html"><span class="dir">上一篇</span><span class="ttl">程序理解题</span></a><a class="next" href="2003.html"><span class="dir">下一篇</span><span class="ttl">2003</span></a></nav>
+      </article>
+    </main>
+  </div>
+  <script>
+(function(){
+  var bar=document.getElementById('readingProgress');
+  function updateProgress(){
+    if(!bar) return;
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0?Math.min(100,h.scrollTop/max*100):0)+'%';
+  }
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  updateProgress();
+
+  var btn=document.getElementById('menuBtn');
+  var sidebar=document.getElementById('sidebar');
+  var mask=document.getElementById('sidebarMask');
+  function closeMenu(){ if(sidebar) sidebar.classList.remove('open'); if(mask) mask.classList.remove('show'); }
+  if(btn && sidebar && mask){
+    btn.addEventListener('click',function(){
+      sidebar.classList.toggle('open');
+      mask.classList.toggle('show');
+    });
+    mask.addEventListener('click',closeMenu);
+  }
+
+  document.querySelectorAll('.nav-caret').forEach(function(caret){
+    caret.addEventListener('click',function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      var item=caret.closest('.nav-doc');
+      if(item) item.classList.toggle('collapsed');
+    });
+  });
+
+  var search=document.getElementById('tocSearch');
+  if(search){
+    search.addEventListener('input',function(){
+      var q=search.value.trim().toLowerCase();
+      document.querySelectorAll('#toc .nav-doc').forEach(function(item){
+        if(!q){
+          item.style.display='';
+          item.classList.remove('collapsed');
+          return;
+        }
+        var own=item.querySelector(':scope > .nav-row .nav-label');
+        var ownText=own ? own.textContent.toLowerCase() : '';
+        var descendantMatch=Array.from(item.querySelectorAll('.nav-label')).some(function(label){
+          return label.textContent.toLowerCase().indexOf(q)>=0;
+        });
+        var matched=ownText.indexOf(q)>=0 || descendantMatch;
+        item.style.display=matched ? '' : 'none';
+        if(matched) item.classList.remove('collapsed');
+      });
+      document.querySelectorAll('#toc .nav-section').forEach(function(section){
+        var visible=Array.from(section.querySelectorAll(':scope > .nav-list > .nav-doc')).some(function(item){
+          return item.style.display!=='none';
+        });
+        section.style.display=visible ? '' : 'none';
+      });
+    });
+  }
+
+  var active=document.querySelector('.nav-doc.active > .nav-row');
+  if(active && active.scrollIntoView){ active.scrollIntoView({block:'center'}); }
+})();
+</script>
+
+<script>
+/* polish-v2 script */
+(function(){
+  var bodies=document.querySelectorAll('.article-body');
+  if(!bodies.length) return;
+
+  // 1) drop empty spacer paragraphs
+  bodies.forEach(function(body){
+    Array.prototype.slice.call(body.children).forEach(function(el){
+      if(el.tagName!=='P') return;
+      var txt=(el.textContent||'').replace(/\s+/g,'');
+      if(txt) return;
+      if(el.querySelector('img,table,ul,ol,pre,iframe,video')) return;
+      el.remove();
+    });
+  });
+
+  // 2) code blocks: language label tweak + copy button
+  document.querySelectorAll('.article-body pre.codeblock').forEach(function(pre){
+    var lang=(pre.getAttribute('data-lang')||'').toLowerCase();
+    if(lang==='plain'||lang==='text') pre.setAttribute('data-lang','text');
+    if(pre.parentElement && pre.parentElement.classList.contains('code-wrap')) return;
+    var wrap=document.createElement('div');
+    wrap.className='code-wrap';
+    pre.parentNode.insertBefore(wrap,pre);
+    wrap.appendChild(pre);
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='copy-btn';
+    btn.textContent='复制';
+    btn.setAttribute('aria-label','复制代码');
+    btn.addEventListener('click',function(){
+      var codeEl=pre.querySelector('code')||pre;
+      var text=codeEl.textContent;
+      function done(){
+        btn.textContent='已复制 ✓';
+        btn.classList.add('copied');
+        setTimeout(function(){btn.textContent='复制';btn.classList.remove('copied');},1600);
+      }
+      function fallback(){
+        var ta=document.createElement('textarea');
+        ta.value=text;
+        ta.style.position='fixed';ta.style.opacity='0';
+        document.body.appendChild(ta);
+        ta.select();
+        try{ if(document.execCommand('copy')) done(); }catch(e){}
+        document.body.removeChild(ta);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done,fallback);
+      }else{
+        fallback();
+      }
+    });
+    wrap.appendChild(btn);
+  });
+
+  // 3) tables -> rounded scroll container
+  document.querySelectorAll('.article-body table').forEach(function(tbl){
+    if(tbl.parentElement && tbl.parentElement.classList.contains('table-wrap')) return;
+    var wrap=document.createElement('div');
+    wrap.className='table-wrap';
+    tbl.parentNode.insertBefore(wrap,tbl);
+    wrap.appendChild(tbl);
+  });
+
+  // 4) answer blockquotes (选择题复习)
+  document.querySelectorAll('.article-body blockquote').forEach(function(bq){
+    var t=(bq.textContent||'').replace(/\s+/g,'');
+    if(t.indexOf('正确答案')===0||t.indexOf('参考答案')===0){ bq.classList.add('answer-box'); }
+  });
+
+  // 5) back-to-top button
+  if(!document.querySelector('.back-top')){
+    var topBtn=document.createElement('button');
+    topBtn.type='button';
+    topBtn.className='back-top';
+    topBtn.title='回到顶部';
+    topBtn.setAttribute('aria-label','回到顶部');
+    topBtn.innerHTML='&uarr;';
+    document.body.appendChild(topBtn);
+    var toggleTop=function(){
+      var y=window.scrollY||document.documentElement.scrollTop||0;
+      topBtn.classList.toggle('show',y>520);
+    };
+    window.addEventListener('scroll',toggleTop,{passive:true});
+    toggleTop();
+    topBtn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+  }
+})();
+</script>
+</body>
+</html>

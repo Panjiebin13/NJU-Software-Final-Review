@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>以用户为中心 · 人机交互</title>
+  <style>
+:root{
+  --primary:#4f46e5;--primary-dark:#4338ca;--primary-soft:#eef2ff;--primary-soft-2:#f5f3ff;
+  --text:#172033;--muted:#667085;--light-muted:#98a2b3;--border:#e5e7eb;--bg:#f5f7fb;
+  --sidebar:#fff;--code-bg:#0f172a;--code-text:#e2e8f0;--radius:18px;
+  --shadow:0 14px 38px rgba(16,24,40,.08);--shadow-sm:0 6px 18px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+.reading-progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:100;background:linear-gradient(90deg,#6366f1,#a855f7,#ec4899);border-radius:0 3px 3px 0}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:306px;background:rgba(255,255,255,.96);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:60;backdrop-filter:blur(14px)}
+.brand{padding:22px 18px 14px;border-bottom:1px solid #f1f3f5}
+.brand a{display:flex;align-items:center;gap:12px;color:inherit}
+.brand a:hover{text-decoration:none}
+.brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;box-shadow:0 10px 20px rgba(79,70,229,.28);letter-spacing:-.5px}
+.brand strong{display:block;font-size:15.5px;line-height:1.35;color:#101828}
+.brand span{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.search-wrap{padding:14px 16px 8px}
+.search-box{position:relative}
+.search-box input{width:100%;border:1px solid var(--border);background:#f8fafc;border-radius:12px;padding:10px 12px 10px 36px;font-size:13px;color:var(--text);outline:none;transition:.2s}
+.search-box input:focus{border-color:#a5b4fc;background:#fff;box-shadow:0 0 0 4px rgba(79,70,229,.1)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--light-muted);font-size:14px}
+.toc{flex:1;overflow-y:auto;padding:4px 12px 18px;scrollbar-width:thin;scrollbar-color:#d0d5dd transparent}
+.toc::-webkit-scrollbar{width:6px}
+.toc::-webkit-scrollbar-thumb{background:#d0d5dd;border-radius:99px}
+.nav-section{margin-top:14px}
+.nav-section-title{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;margin-bottom:4px;color:#475467;font-size:12px;font-weight:800;letter-spacing:.08em}
+.nav-count{background:var(--primary-soft);color:var(--primary-dark);border-radius:999px;padding:1px 8px;font-size:11px;letter-spacing:0}
+.nav-credit{margin:-2px 10px 6px;color:#98a2b3;font-size:11.5px;line-height:1.55;letter-spacing:0}
+.nav-list,.nav-children{list-style:none;margin:0;padding:0}
+.nav-children{margin:1px 0 7px 20px;padding-left:8px;border-left:1px dashed #d8dee9}
+.nav-row{display:flex;align-items:center;gap:7px;border-radius:11px;padding-right:6px;transition:background .18s}
+.nav-row:hover{background:#f1f5f9}
+.nav-doc.active>.nav-row{background:linear-gradient(90deg,var(--primary-soft),var(--primary-soft-2));box-shadow:inset 3px 0 0 var(--primary)}
+.nav-link{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 7px;color:#344054;font-size:13.5px;line-height:1.45}
+.nav-link:hover{text-decoration:none;color:var(--primary-dark)}
+.nav-index{flex:none;font-size:10.5px;font-weight:800;color:#98a2b3;font-variant-numeric:tabular-nums}
+.nav-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-doc.active .nav-link{color:var(--primary-dark);font-weight:700}
+.nav-doc.active .nav-index{color:var(--primary)}
+.nav-dot{flex:none;width:6px;height:6px;margin-left:11px;border-radius:50%;background:#cbd5e1}
+.nav-doc.active .nav-dot{background:var(--primary);box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+.nav-caret{flex:none;width:23px;height:23px;border:0;border-radius:7px;background:transparent;color:#98a2b3;cursor:pointer;font-size:12px;transition:transform .2s,background .2s}
+.nav-caret:hover{background:#e2e8f0;color:#475467}
+.nav-doc.collapsed>.nav-children{display:none}
+.nav-doc.collapsed>.nav-row .nav-caret{transform:rotate(-90deg)}
+.sidebar-footer{padding:13px 20px;border-top:1px solid #f1f3f5;color:var(--light-muted);font-size:12px;line-height:1.6}
+.main-wrap{margin-left:306px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:40;height:62px;background:rgba(255,255,255,.86);backdrop-filter:blur(16px);border-bottom:1px solid rgba(229,231,235,.9);display:flex;align-items:center;gap:13px;padding:0 30px}
+.menu-btn{display:none;width:38px;height:38px;border:1px solid var(--border);border-radius:11px;background:#fff;cursor:pointer;font-size:17px;color:#344054}
+.breadcrumb{min-width:0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb b{color:#344054;font-weight:700}
+.breadcrumb .sep{margin:0 8px;color:#cbd5e1}
+.source-link{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 13px;color:#475467;font-size:12.5px;box-shadow:var(--shadow-sm)}
+.source-link:hover{border-color:#c7d2fe;color:var(--primary-dark);text-decoration:none}
+.top-badge{margin-left:auto;border-radius:999px;background:var(--primary-soft);color:var(--primary-dark);padding:7px 13px;font-size:12.5px;font-weight:700}
+.content-wrap{width:100%;max-width:1080px;margin:0 auto;padding:30px clamp(18px,3.5vw,46px) 70px}
+.article-card{background:#fff;border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);padding:clamp(26px,4.5vw,58px)}
+.doc-kicker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;color:var(--primary-dark);font-size:12.5px;font-weight:800}
+.doc-kicker .kicker-pill{background:var(--primary-soft);border:1px solid #e0e7ff;border-radius:999px;padding:4px 10px}
+.doc-title{margin:0 0 26px;font-size:clamp(28px,4vw,40px);line-height:1.18;letter-spacing:-.025em;color:#101828;padding-bottom:18px;border-bottom:1px solid #eef0f3}
+.article-body{color:#263244;font-size:15.5px}
+.article-body> :first-child{margin-top:0}
+.article-body p{margin:.78em 0}
+.article-body h1,.article-body h2,.article-body h3,.article-body h4,.article-body h5{color:#101828;line-height:1.35;scroll-margin-top:92px}
+.article-body h1{font-size:1.72em;margin:1.5em 0 .65em}
+.article-body h2{font-size:1.42em;margin:1.65em 0 .62em;padding-bottom:.34em;border-bottom:1px solid #e8ecf1}
+.article-body h3{font-size:1.18em;margin:1.45em 0 .55em}
+.article-body h4{font-size:1.05em;margin:1.25em 0 .5em}
+.article-body ul,.article-body ol{padding-left:1.55em;margin:.75em 0}
+.article-body li{margin:.32em 0}
+.article-body a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c7d2fe}
+.article-body blockquote{margin:1em 0;padding:10px 16px;border-left:4px solid #a5b4fc;background:#f8fafc;color:#475467;border-radius:0 12px 12px 0}
+.article-body code{font-family:"Cascadia Code",Consolas,"SFMono-Regular","Courier New",monospace;font-size:.88em}
+.article-body :not(pre)>code{background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8;border-radius:6px;padding:.12em .42em;word-break:break-word}
+.article-body pre.codeblock{margin:14px 0 18px;padding:15px 17px;background:var(--code-bg);border:1px solid #1e293b;border-radius:14px;overflow-x:auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.article-body pre.codeblock code{color:var(--code-text);font-size:12.8px;line-height:1.65;white-space:pre;word-break:normal}
+.article-body table{width:100%;border-collapse:collapse;margin:15px 0 20px;font-size:13.5px;display:block;max-width:100%;overflow-x:auto;border-radius:12px}
+.article-body th,.article-body td{border:1px solid #d8dee9;padding:9px 11px;vertical-align:top;text-align:left}
+.article-body th{background:#f1f5f9;color:#1e293b;font-weight:800}
+.article-body tr:nth-child(even) td{background:#fafbfc}
+.article-body .doc-image{display:block;margin:18px 0;text-align:center}
+.article-body .doc-image img{max-width:100%;height:auto;border:1px solid #e2e8f0;border-radius:14px;box-shadow:var(--shadow-sm)}
+.article-body .doc-math{display:inline-block;vertical-align:middle;margin:0 3px}
+.article-body .doc-math img{max-width:100%;height:auto;vertical-align:middle}
+.article-body hr{border:0;border-top:1px solid #e2e8f0;margin:24px 0}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:38px;padding-top:26px;border-top:1px solid #eef0f3}
+.pager a{display:block;border:1px solid var(--border);border-radius:15px;padding:14px 16px;background:#fff;color:inherit;transition:.2s;box-shadow:var(--shadow-sm)}
+.pager a:hover{border-color:#c7d2fe;transform:translateY(-2px);box-shadow:0 12px 24px rgba(16,24,40,.12);text-decoration:none}
+.pager .next{text-align:right}
+.pager .dir{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.pager .ttl{display:block;font-weight:800;color:#1e293b;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager .placeholder{visibility:hidden}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#4338ca 0%,#6d28d9 52%,#9333ea 100%);color:#fff;border-radius:26px;padding:clamp(30px,5vw,52px);box-shadow:0 24px 60px rgba(76,29,149,.28);margin-bottom:30px}
+.hero:after{content:"";position:absolute;right:-120px;top:-120px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero:before{content:"";position:absolute;right:80px;bottom:-160px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero>*{position:relative;z-index:1}
+.hero-badge{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.14em;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);padding:6px 11px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 12px;font-size:clamp(30px,5vw,46px);line-height:1.15;letter-spacing:-.03em;color:#fff}
+.hero p{margin:0;max-width:720px;color:rgba(255,255,255,.88);font-size:15.5px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:28px;margin:26px 0 28px}
+.hero-stats b{display:block;font-size:26px;line-height:1.1}
+.hero-stats span{font-size:12.5px;color:rgba(255,255,255,.78)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:11px 19px;font-weight:800;font-size:14px;transition:.2s}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn-primary{background:#fff;color:var(--primary-dark);box-shadow:0 10px 24px rgba(0,0,0,.16)}
+.btn-ghost{border:1px solid rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.1)}
+.credits-box{margin:0 0 30px;padding:18px 22px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:16px;box-shadow:var(--shadow-sm);color:#344054;font-size:14.5px;line-height:1.85}
+.credits-box .credits-title{display:block;margin-bottom:8px;color:var(--primary-dark);font-size:11.5px;font-weight:900;letter-spacing:.14em}
+.credits-box .credit-row{display:flex;gap:10px;align-items:baseline;margin-top:6px}
+.credits-box .credit-tag{flex:none;background:var(--primary-soft);color:var(--primary-dark);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.credits-box b{color:#101828}
+.home-section{margin-top:34px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 16px}
+.section-head h2{margin:0;font-size:23px;color:#101828;letter-spacing:-.01em}
+.section-head span{color:var(--muted);font-size:13px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:15px}
+.doc-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px;color:inherit;box-shadow:var(--shadow-sm);transition:.22s;min-height:178px}
+.doc-card:hover{text-decoration:none;transform:translateY(-4px);border-color:#c7d2fe;box-shadow:0 18px 34px rgba(16,24,40,.11)}
+.doc-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.doc-num{font-size:11px;font-weight:900;color:var(--primary-dark);background:var(--primary-soft);border-radius:999px;padding:4px 9px}
+.child-badge{font-size:11px;color:#7c3aed;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:999px;padding:3px 8px}
+.doc-card h3{margin:0 0 9px;font-size:16.5px;line-height:1.42;color:#101828}
+.doc-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.doc-card-foot{margin-top:auto;padding-top:14px;color:var(--primary);font-size:13px;font-weight:800}
+.sidebar-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:55}
+@media(max-width:1020px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease;box-shadow:var(--shadow)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-mask.show{display:block}
+  .main-wrap{margin-left:0}
+  .menu-btn{display:inline-grid;place-items:center}
+  .topbar{padding:0 16px}
+  .content-wrap{padding:20px 14px 48px}
+  .article-card{padding:25px 19px;border-radius:16px}
+  .source-link .source-text{display:none}
+  .pager{grid-template-columns:1fr}
+  .pager .next{text-align:left}
+}
+@media print{
+  .reading-progress,.sidebar,.topbar,.pager,.sidebar-mask{display:none!important}
+  .main-wrap{margin:0}
+  .content-wrap{max-width:none;padding:0}
+  .article-card{border:0;box-shadow:none;padding:0}
+  body{background:#fff}
+}
+
+/* ---- list hierarchy (Yuque sibling lists with data-lake-indent) ---- */
+.article-body ul[data-lake-indent="1"],.article-body ol[data-lake-indent="1"]{margin-left:1.7em;margin-top:.2em}
+.article-body ul[data-lake-indent="2"],.article-body ol[data-lake-indent="2"]{margin-left:3.4em;margin-top:.2em}
+.article-body ul[data-lake-indent="3"],.article-body ol[data-lake-indent="3"]{margin-left:5.1em;margin-top:.2em}
+.article-body ul[data-lake-indent="4"],.article-body ol[data-lake-indent="4"]{margin-left:6.8em;margin-top:.2em}
+.article-body ul[data-lake-indent="1"]>li{list-style-type:circle}
+.article-body ul[data-lake-indent="2"]>li,.article-body ul[data-lake-indent="3"]>li,.article-body ul[data-lake-indent="4"]>li{list-style-type:square}
+.article-body ul[data-lake-indent]>li,.article-body ol[data-lake-indent]>li{color:#475467}
+/* ---- code block file name header ---- */
+.article-body pre.codeblock[data-file]:before{content:attr(data-file);text-transform:none;letter-spacing:.02em;color:#cbd5e1;font-family:"Cascadia Code",Consolas,"SFMono-Regular","Courier New",monospace;font-size:12px;padding-bottom:8px;margin-bottom:11px;border-bottom:1px solid rgba(148,163,184,.22)}
+
+/* ---- polish-v2 ---- */
+::selection{background:#ddd6fe;color:#1e1b4b}
+.article-body h2{position:relative;padding-left:16px}
+.article-body h2:before{content:"";position:absolute;left:0;top:.2em;bottom:.36em;width:4px;border-radius:999px;background:linear-gradient(180deg,#6366f1,#a855f7)}
+.article-body h3{padding-left:11px;border-left:3px solid #a5b4fc}
+.article-body h4{color:#1e293b}
+.article-body blockquote{position:relative;border:0;border-left:4px solid #a5b4fc;background:linear-gradient(90deg,#f5f3ff,#fbfaff);border-radius:0 14px 14px 0;padding:12px 18px}
+.article-body blockquote.answer-box{border-left-color:#10b981;background:linear-gradient(90deg,#ecfdf5,#f7fefb)}
+.article-body blockquote.answer-box>p:first-child{display:inline-block;margin:0 0 6px;background:#d1fae5;color:#047857;font-weight:800;border-radius:999px;padding:1px 12px;font-size:.92em;letter-spacing:.02em}
+.code-wrap{position:relative;margin:14px 0 18px}
+.article-body .code-wrap pre.codeblock{margin:0;padding-right:72px}
+.copy-btn{position:absolute;top:10px;right:10px;z-index:2;border:1px solid rgba(148,163,184,.3);background:rgba(30,41,59,.85);color:#cbd5e1;border-radius:8px;padding:3px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.6;transition:.18s}
+.copy-btn:hover{background:#1e293b;color:#fff;border-color:rgba(148,163,184,.55)}
+.copy-btn.copied{background:#059669;border-color:#059669;color:#fff}
+pre.codeblock::-webkit-scrollbar{height:8px}
+pre.codeblock::-webkit-scrollbar-thumb{background:#334155;border-radius:99px}
+pre.codeblock::-webkit-scrollbar-track{background:transparent}
+.article-body .table-wrap{margin:16px 0 22px;border:1px solid #dbe3ef;border-radius:14px;overflow-x:auto;background:#fff;box-shadow:var(--shadow-sm)}
+.article-body .table-wrap table{display:table;width:100%!important;min-width:360px;margin:0;border:0;border-radius:0;border-collapse:collapse;overflow:visible}
+.article-body .table-wrap th,.article-body .table-wrap td{border:0;border-right:1px solid #eef1f6;border-bottom:1px solid #e8ecf3;padding:10px 14px}
+.article-body .table-wrap tr> :last-child{border-right:0}
+.article-body .table-wrap tbody tr:last-child td{border-bottom:0}
+.article-body .table-wrap tbody tr:nth-child(even) td{background:#fafbff}
+.article-body .table-wrap tbody tr:hover td{background:#f4f6ff}
+.back-top{position:fixed;right:26px;bottom:28px;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:#fff;color:#4338ca;font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 26px rgba(16,24,40,.16);opacity:0;pointer-events:none;transform:translateY(8px);transition:.22s;z-index:70;padding:0}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+.back-top:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+@media print{.back-top{display:none}}
+@media(max-width:1020px){.back-top{right:16px;bottom:18px}}
+</style>
+</head>
+<body>
+  <div class="reading-progress" id="readingProgress"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <a href="index.html">
+        <div class="brand-mark">HCI</div>
+        <div>
+          <strong>人机交互</strong>
+          <span>离线复习文档库 · 12 篇</span>
+        </div>
+      </a>
+    </div>
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input id="tocSearch" type="search" placeholder="搜索文档标题…" aria-label="搜索目录">
+      </div>
+    </div>
+    <nav class="toc" id="toc"><li class="nav-section"><div class="nav-section-title"><span>知识点复习</span><span class="nav-count">11</span></div><ul class="nav-list"><li class="nav-doc level-1 expanded" data-search="人机交互概述与历史"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E4%BA%BA%E6%9C%BA%E4%BA%A4%E4%BA%92%E6%A6%82%E8%BF%B0%E4%B8%8E%E5%8E%86%E5%8F%B2.html"><span class="nav-index">01</span><span class="nav-label">人机交互概述与历史</span></a></div></li><li class="nav-doc level-1 expanded" data-search="交互设计的原则与目标"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1%E7%9A%84%E5%8E%9F%E5%88%99%E4%B8%8E%E7%9B%AE%E6%A0%87.html"><span class="nav-index">02</span><span class="nav-label">交互设计的原则与目标</span></a></div></li><li class="nav-doc level-1 expanded" data-search="交互式系统的需求"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E4%BA%A4%E4%BA%92%E5%BC%8F%E7%B3%BB%E7%BB%9F%E7%9A%84%E9%9C%80%E6%B1%82.html"><span class="nav-index">03</span><span class="nav-label">交互式系统的需求</span></a></div></li><li class="nav-doc level-1 expanded" data-search="交互系统中的设计"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E4%BA%A4%E4%BA%92%E7%B3%BB%E7%BB%9F%E4%B8%AD%E7%9A%84%E8%AE%BE%E8%AE%A1.html"><span class="nav-index">04</span><span class="nav-label">交互系统中的设计</span></a></div></li><li class="nav-doc level-1 expanded" data-search="评估的基础知识"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E8%AF%84%E4%BC%B0%E7%9A%84%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86.html"><span class="nav-index">05</span><span class="nav-label">评估的基础知识</span></a></div></li><li class="nav-doc level-1 expanded" data-search="评估-观察用户"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E8%AF%84%E4%BC%B0-%E8%A7%82%E5%AF%9F%E7%94%A8%E6%88%B7.html"><span class="nav-index">06</span><span class="nav-label">评估-观察用户</span></a></div></li><li class="nav-doc level-1 expanded" data-search="评估-询问用户和专家"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E8%AF%84%E4%BC%B0-%E8%AF%A2%E9%97%AE%E7%94%A8%E6%88%B7%E5%92%8C%E4%B8%93%E5%AE%B6.html"><span class="nav-index">07</span><span class="nav-label">评估-询问用户和专家</span></a></div></li><li class="nav-doc level-1 expanded" data-search="评估-用户测试"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E8%AF%84%E4%BC%B0-%E7%94%A8%E6%88%B7%E6%B5%8B%E8%AF%95.html"><span class="nav-index">08</span><span class="nav-label">评估-用户测试</span></a></div></li><li class="nav-doc level-1 expanded" data-search="交互设计模型与理论"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%9E%8B%E4%B8%8E%E7%90%86%E8%AE%BA.html"><span class="nav-index">09</span><span class="nav-label">交互设计模型与理论</span></a></div></li><li class="nav-doc level-1 expanded" data-search="人机交互基础知识"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E4%BA%BA%E6%9C%BA%E4%BA%A4%E4%BA%92%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86.html"><span class="nav-index">10</span><span class="nav-label">人机交互基础知识</span></a></div></li><li class="nav-doc level-1 expanded active" data-search="以用户为中心"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E4%BB%A5%E7%94%A8%E6%88%B7%E4%B8%BA%E4%B8%AD%E5%BF%83.html"><span class="nav-index">11</span><span class="nav-label">以用户为中心</span></a></div></li></ul></li><li class="nav-section"><div class="nav-section-title"><span>题库</span><span class="nav-count">1</span></div><ul class="nav-list"><li class="nav-doc level-0 expanded" data-search="选择题复习"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E9%80%89%E6%8B%A9%E9%A2%98%E5%A4%8D%E4%B9%A0.html"><span class="nav-index">12</span><span class="nav-label">选择题复习</span></a></div></li></ul></li></nav>
+    <div class="sidebar-footer">由 23级 潘佳滨 与 23级 吴鹏均 共同整理</div>
+  </aside>
+  <div class="sidebar-mask" id="sidebarMask"></div>
+  <div class="main-wrap">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="打开目录">☰</button>
+      <div class="breadcrumb"><a href="index.html">总目录</a><span class="sep">/</span><span>知识点复习</span><span class="sep">/</span><b>以用户为中心</b></div>
+      <a class="source-link" href="https://wpj-pjb-talk-it.yuque.com/org-wiki-wpj-pjb-talk-it-cboci0/ycg4g0/ei2wloqhvr7642mn" target="_blank" rel="noopener"><span class="source-text">语雀原文</span><span>↗</span></a>
+    </header>
+    <main class="content-wrap">
+      <article class="article-card">
+        <div class="doc-kicker"><span class="kicker-pill">知识点复习</span></div><h1 class="doc-title">以用户为中心</h1>
+        <div class="article-body"><p data-lake-id="uf1d0c602" id="uf1d0c602"><span data-lake-id="u9639fe9b" id="u9639fe9b">——交互设计的主要方法</span></p><h2 data-lake-id="ULG4Q" id="ULG4Q"><span data-lake-id="ucf48b5b4" id="ucf48b5b4">UCD（user-centered design）项目的主要方法</span></h2><ul list="u9b59c7fe"><li fid="u76305b6e" data-lake-id="u1f2b3c85" id="u1f2b3c85"><span data-lake-id="u25fed733" id="u25fed733">用户参与</span></li><li fid="u76305b6e" data-lake-id="ubb4a2fe4" id="ubb4a2fe4"><span data-lake-id="ufe965e5c" id="ufe965e5c">焦点小组</span></li><li fid="u76305b6e" data-lake-id="u035d30fd" id="u035d30fd"><span data-lake-id="u7efede96" id="u7efede96">问卷调查</span></li><li fid="u76305b6e" data-lake-id="u66ab026c" id="u66ab026c"><span data-lake-id="u42df74f7" id="u42df74f7">民族志观察（在真实环境和用户长时间相处）</span></li><li fid="u76305b6e" data-lake-id="u314700f0" id="u314700f0"><span data-lake-id="ue19caaf5" id="ue19caaf5">走查</span></li></ul><ul list="u9b59c7fe" data-lake-indent="1"><li fid="u76305b6e" data-lake-id="ufee3e50f" id="ufee3e50f"><span data-lake-id="ucd122c90" id="ucd122c90">认知走查</span></li><li fid="u76305b6e" data-lake-id="u269235f0" id="u269235f0"><span data-lake-id="u4445d606" id="u4445d606">协作走查</span></li></ul><ul list="u9b59c7fe" start="6"><li fid="u76305b6e" data-lake-id="ubba960ce" id="ubba960ce"><span data-lake-id="u2e040ff6" id="u2e040ff6">专家评估</span></li><li fid="u76305b6e" data-lake-id="u4f97f0c7" id="u4f97f0c7"><span data-lake-id="ud7f4659a" id="ud7f4659a">可用性测试</span></li></ul><h2 data-lake-id="XdPJC" id="XdPJC"><span data-lake-id="u43e13fce" id="u43e13fce">参与式设计</span></h2><p data-lake-id="ue834006b" id="ue834006b"><span data-lake-id="u3ef82521" id="u3ef82521">让用户参与开发的一种方式，用户成为设计小组成员，与设计人员合作设计产品</span></p><h2 data-lake-id="oE0My" id="oE0My"><span data-lake-id="ub49ae888" id="ub49ae888">上下文询问法</span></h2><ul list="ud1b1a9e4"><li fid="u64a21c27" data-lake-id="u1cb09baf" id="u1cb09baf"><span data-lake-id="u9e7718ff" id="u9e7718ff">学徒模型</span></li></ul><ul list="ud1b1a9e4" data-lake-indent="1"><li fid="u64a21c27" data-lake-id="ud8d1a010" id="ud8d1a010"><span data-lake-id="u5145881b" id="u5145881b">开发人员当学徒，用户当师傅</span></li></ul><ul list="ud1b1a9e4" start="2"><li fid="u64a21c27" data-lake-id="u13668854" id="u13668854"><span data-lake-id="u84d2654d" id="u84d2654d">和观察的区别</span></li></ul><ul list="ud1b1a9e4" data-lake-indent="1"><li fid="u64a21c27" data-lake-id="u2d16ec3c" id="u2d16ec3c"><span data-lake-id="u1ca3de8b" id="u1ca3de8b">观察只是看用户</span></li><li fid="u64a21c27" data-lake-id="u7a76a3cd" id="u7a76a3cd"><span data-lake-id="u7f1d8a8e" id="u7f1d8a8e">上下文询问法又看用户又和用户交流</span></li></ul><ul list="ud1b1a9e4" start="3"><li fid="u64a21c27" data-lake-id="ufb351b06" id="ufb351b06"><span data-lake-id="u384184b7" id="u384184b7">和民族志观察的区别</span></li></ul><ul list="ud1b1a9e4" data-lake-indent="1"><li fid="u64a21c27" data-lake-id="u1393baf3" id="u1393baf3"><span data-lake-id="uefdb174d" id="uefdb174d">民族志观察时间较长</span></li><li fid="u64a21c27" data-lake-id="ucec62273" id="ucec62273"><span data-lake-id="uf2ef0542" id="uf2ef0542">上下文询问法时间较短</span></li></ul><h2 data-lake-id="UmIH2" id="UmIH2"><span data-lake-id="u4186e75c" id="u4186e75c">三品质概念模型</span></h2><ul list="u18ed4ee3"><li fid="uab409103" data-lake-id="u6f8af301" id="u6f8af301"><span data-lake-id="ua8b62dc4" id="ua8b62dc4">可能性（技术上）</span></li><li fid="uab409103" data-lake-id="u7f376f5d" id="u7f376f5d"><span data-lake-id="ua70f791d" id="ua70f791d">可行性（商业上）</span></li><li fid="uab409103" data-lake-id="uedba9efa" id="uedba9efa"><span data-lake-id="u56468304" id="u56468304">期望性（设计上）</span></li></ul><h2 data-lake-id="HqWFm" id="HqWFm"><span data-lake-id="ua874c7f9" id="ua874c7f9">以用户为中心的局限（重点）</span></h2><ul list="uf6e26ae9"><li fid="u84a484a7" data-lake-id="u2b281e40" id="u2b281e40"><span data-lake-id="uf889089e" id="uf889089e">影响产品创新性</span></li><li fid="u84a484a7" data-lake-id="u5e9f8086" id="u5e9f8086"><span data-lake-id="u9737234e" id="u9737234e">可操作性受到时间、预算、任务规模的影响</span></li><li fid="u84a484a7" data-lake-id="u3d6fa062" id="u3d6fa062"><span data-lake-id="u29aa8a4f" id="u29aa8a4f">忽略了人的主观能动性和对技术的适应能力</span></li></ul><h2 data-lake-id="zvL3G" id="zvL3G"><span data-lake-id="uc88d71dc" id="uc88d71dc">以活动为中心</span></h2><p data-lake-id="u48c18946" id="u48c18946"><span data-lake-id="u66c0dabd" id="u66c0dabd">把用户要做的事作为重点关注对象</span></p><p data-lake-id="u6e0cb4d2" id="u6e0cb4d2"><span data-lake-id="u9ba0804e" id="u9ba0804e">适合复杂项目设计</span></p></div>
+        <nav class="pager" aria-label="文档翻页"><a class="prev" href="%E4%BA%BA%E6%9C%BA%E4%BA%A4%E4%BA%92%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86.html"><span class="dir">上一篇</span><span class="ttl">人机交互基础知识</span></a><a class="next" href="%E9%80%89%E6%8B%A9%E9%A2%98%E5%A4%8D%E4%B9%A0.html"><span class="dir">下一篇</span><span class="ttl">选择题复习</span></a></nav>
+      </article>
+    </main>
+  </div>
+  <script>
+(function(){
+  var bar=document.getElementById('readingProgress');
+  function updateProgress(){
+    if(!bar) return;
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0?Math.min(100,h.scrollTop/max*100):0)+'%';
+  }
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  updateProgress();
+
+  var btn=document.getElementById('menuBtn');
+  var sidebar=document.getElementById('sidebar');
+  var mask=document.getElementById('sidebarMask');
+  function closeMenu(){ if(sidebar) sidebar.classList.remove('open'); if(mask) mask.classList.remove('show'); }
+  if(btn && sidebar && mask){
+    btn.addEventListener('click',function(){
+      sidebar.classList.toggle('open');
+      mask.classList.toggle('show');
+    });
+    mask.addEventListener('click',closeMenu);
+  }
+
+  document.querySelectorAll('.nav-caret').forEach(function(caret){
+    caret.addEventListener('click',function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      var item=caret.closest('.nav-doc');
+      if(item) item.classList.toggle('collapsed');
+    });
+  });
+
+  var search=document.getElementById('tocSearch');
+  if(search){
+    search.addEventListener('input',function(){
+      var q=search.value.trim().toLowerCase();
+      document.querySelectorAll('#toc .nav-doc').forEach(function(item){
+        if(!q){
+          item.style.display='';
+          item.classList.remove('collapsed');
+          return;
+        }
+        var own=item.querySelector(':scope > .nav-row .nav-label');
+        var ownText=own ? own.textContent.toLowerCase() : '';
+        var descendantMatch=Array.from(item.querySelectorAll('.nav-label')).some(function(label){
+          return label.textContent.toLowerCase().indexOf(q)>=0;
+        });
+        var matched=ownText.indexOf(q)>=0 || descendantMatch;
+        item.style.display=matched ? '' : 'none';
+        if(matched) item.classList.remove('collapsed');
+      });
+      document.querySelectorAll('#toc .nav-section').forEach(function(section){
+        var visible=Array.from(section.querySelectorAll(':scope > .nav-list > .nav-doc')).some(function(item){
+          return item.style.display!=='none';
+        });
+        section.style.display=visible ? '' : 'none';
+      });
+    });
+  }
+
+  var active=document.querySelector('.nav-doc.active > .nav-row');
+  if(active && active.scrollIntoView){ active.scrollIntoView({block:'center'}); }
+})();
+</script>
+
+<script>
+/* polish-v2 script */
+(function(){
+  var bodies=document.querySelectorAll('.article-body');
+  if(!bodies.length) return;
+
+  // 1) drop empty spacer paragraphs
+  bodies.forEach(function(body){
+    Array.prototype.slice.call(body.children).forEach(function(el){
+      if(el.tagName!=='P') return;
+      var txt=(el.textContent||'').replace(/\s+/g,'');
+      if(txt) return;
+      if(el.querySelector('img,table,ul,ol,pre,iframe,video')) return;
+      el.remove();
+    });
+  });
+
+  // 2) code blocks: language label tweak + copy button
+  document.querySelectorAll('.article-body pre.codeblock').forEach(function(pre){
+    var lang=(pre.getAttribute('data-lang')||'').toLowerCase();
+    if(lang==='plain'||lang==='text') pre.setAttribute('data-lang','text');
+    if(pre.parentElement && pre.parentElement.classList.contains('code-wrap')) return;
+    var wrap=document.createElement('div');
+    wrap.className='code-wrap';
+    pre.parentNode.insertBefore(wrap,pre);
+    wrap.appendChild(pre);
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='copy-btn';
+    btn.textContent='复制';
+    btn.setAttribute('aria-label','复制代码');
+    btn.addEventListener('click',function(){
+      var codeEl=pre.querySelector('code')||pre;
+      var text=codeEl.textContent;
+      function done(){
+        btn.textContent='已复制 ✓';
+        btn.classList.add('copied');
+        setTimeout(function(){btn.textContent='复制';btn.classList.remove('copied');},1600);
+      }
+      function fallback(){
+        var ta=document.createElement('textarea');
+        ta.value=text;
+        ta.style.position='fixed';ta.style.opacity='0';
+        document.body.appendChild(ta);
+        ta.select();
+        try{ if(document.execCommand('copy')) done(); }catch(e){}
+        document.body.removeChild(ta);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done,fallback);
+      }else{
+        fallback();
+      }
+    });
+    wrap.appendChild(btn);
+  });
+
+  // 3) tables -> rounded scroll container
+  document.querySelectorAll('.article-body table').forEach(function(tbl){
+    if(tbl.parentElement && tbl.parentElement.classList.contains('table-wrap')) return;
+    var wrap=document.createElement('div');
+    wrap.className='table-wrap';
+    tbl.parentNode.insertBefore(wrap,tbl);
+    wrap.appendChild(tbl);
+  });
+
+  // 4) answer blockquotes (选择题复习)
+  document.querySelectorAll('.article-body blockquote').forEach(function(bq){
+    var t=(bq.textContent||'').replace(/\s+/g,'');
+    if(t.indexOf('正确答案')===0||t.indexOf('参考答案')===0){ bq.classList.add('answer-box'); }
+  });
+
+  // 5) back-to-top button
+  if(!document.querySelector('.back-top')){
+    var topBtn=document.createElement('button');
+    topBtn.type='button';
+    topBtn.className='back-top';
+    topBtn.title='回到顶部';
+    topBtn.setAttribute('aria-label','回到顶部');
+    topBtn.innerHTML='&uarr;';
+    document.body.appendChild(topBtn);
+    var toggleTop=function(){
+      var y=window.scrollY||document.documentElement.scrollTop||0;
+      topBtn.classList.toggle('show',y>520);
+    };
+    window.addEventListener('scroll',toggleTop,{passive:true});
+    toggleTop();
+    topBtn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+  }
+})();
+</script>
+</body>
+</html>

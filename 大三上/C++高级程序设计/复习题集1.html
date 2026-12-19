@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>复习题集1 · C++高级程序设计</title>
+  <style>
+:root{
+  --primary:#4f46e5;--primary-dark:#4338ca;--primary-soft:#eef2ff;--primary-soft-2:#f5f3ff;
+  --text:#172033;--muted:#667085;--light-muted:#98a2b3;--border:#e5e7eb;--bg:#f5f7fb;
+  --sidebar:#fff;--code-bg:#0f172a;--code-text:#e2e8f0;--radius:18px;
+  --shadow:0 14px 38px rgba(16,24,40,.08);--shadow-sm:0 6px 18px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+.reading-progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:100;background:linear-gradient(90deg,#6366f1,#a855f7,#ec4899);border-radius:0 3px 3px 0}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:306px;background:rgba(255,255,255,.96);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:60;backdrop-filter:blur(14px)}
+.brand{padding:22px 18px 14px;border-bottom:1px solid #f1f3f5}
+.brand a{display:flex;align-items:center;gap:12px;color:inherit}
+.brand a:hover{text-decoration:none}
+.brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;box-shadow:0 10px 20px rgba(79,70,229,.28);letter-spacing:-.5px}
+.brand strong{display:block;font-size:15.5px;line-height:1.35;color:#101828}
+.brand span{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.search-wrap{padding:14px 16px 8px}
+.search-box{position:relative}
+.search-box input{width:100%;border:1px solid var(--border);background:#f8fafc;border-radius:12px;padding:10px 12px 10px 36px;font-size:13px;color:var(--text);outline:none;transition:.2s}
+.search-box input:focus{border-color:#a5b4fc;background:#fff;box-shadow:0 0 0 4px rgba(79,70,229,.1)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--light-muted);font-size:14px}
+.toc{flex:1;overflow-y:auto;padding:4px 12px 18px;scrollbar-width:thin;scrollbar-color:#d0d5dd transparent}
+.toc::-webkit-scrollbar{width:6px}
+.toc::-webkit-scrollbar-thumb{background:#d0d5dd;border-radius:99px}
+.nav-section{margin-top:14px}
+.nav-section-title{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;margin-bottom:4px;color:#475467;font-size:12px;font-weight:800;letter-spacing:.08em}
+.nav-count{background:var(--primary-soft);color:var(--primary-dark);border-radius:999px;padding:1px 8px;font-size:11px;letter-spacing:0}
+.nav-list,.nav-children{list-style:none;margin:0;padding:0}
+.nav-children{margin:1px 0 7px 20px;padding-left:8px;border-left:1px dashed #d8dee9}
+.nav-row{display:flex;align-items:center;gap:7px;border-radius:11px;padding-right:6px;transition:background .18s}
+.nav-row:hover{background:#f1f5f9}
+.nav-doc.active>.nav-row{background:linear-gradient(90deg,var(--primary-soft),var(--primary-soft-2));box-shadow:inset 3px 0 0 var(--primary)}
+.nav-link{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 7px;color:#344054;font-size:13.5px;line-height:1.45}
+.nav-link:hover{text-decoration:none;color:var(--primary-dark)}
+.nav-index{flex:none;font-size:10.5px;font-weight:800;color:#98a2b3;font-variant-numeric:tabular-nums}
+.nav-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-doc.active .nav-link{color:var(--primary-dark);font-weight:700}
+.nav-doc.active .nav-index{color:var(--primary)}
+.nav-dot{flex:none;width:6px;height:6px;margin-left:11px;border-radius:50%;background:#cbd5e1}
+.nav-doc.active .nav-dot{background:var(--primary);box-shadow:0 0 0 4px rgba(79,70,229,.12)}
+.nav-caret{flex:none;width:23px;height:23px;border:0;border-radius:7px;background:transparent;color:#98a2b3;cursor:pointer;font-size:12px;transition:transform .2s,background .2s}
+.nav-caret:hover{background:#e2e8f0;color:#475467}
+.nav-doc.collapsed>.nav-children{display:none}
+.nav-doc.collapsed>.nav-row .nav-caret{transform:rotate(-90deg)}
+.sidebar-footer{padding:13px 20px;border-top:1px solid #f1f3f5;color:var(--light-muted);font-size:12px}
+.main-wrap{margin-left:306px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:40;height:62px;background:rgba(255,255,255,.86);backdrop-filter:blur(16px);border-bottom:1px solid rgba(229,231,235,.9);display:flex;align-items:center;gap:13px;padding:0 30px}
+.menu-btn{display:none;width:38px;height:38px;border:1px solid var(--border);border-radius:11px;background:#fff;cursor:pointer;font-size:17px;color:#344054}
+.breadcrumb{min-width:0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb b{color:#344054;font-weight:700}
+.breadcrumb .sep{margin:0 8px;color:#cbd5e1}
+.source-link{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 13px;color:#475467;font-size:12.5px;box-shadow:var(--shadow-sm)}
+.source-link:hover{border-color:#c7d2fe;color:var(--primary-dark);text-decoration:none}
+.top-badge{margin-left:auto;border-radius:999px;background:var(--primary-soft);color:var(--primary-dark);padding:7px 13px;font-size:12.5px;font-weight:700}
+.content-wrap{width:100%;max-width:1080px;margin:0 auto;padding:30px clamp(18px,3.5vw,46px) 70px}
+.article-card{background:#fff;border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);padding:clamp(26px,4.5vw,58px)}
+.doc-kicker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;color:var(--primary-dark);font-size:12.5px;font-weight:800}
+.doc-kicker .kicker-pill{background:var(--primary-soft);border:1px solid #e0e7ff;border-radius:999px;padding:4px 10px}
+.doc-title{margin:0 0 26px;font-size:clamp(28px,4vw,40px);line-height:1.18;letter-spacing:-.025em;color:#101828;padding-bottom:18px;border-bottom:1px solid #eef0f3}
+.article-body{color:#263244;font-size:15.5px}
+.article-body> :first-child{margin-top:0}
+.article-body p{margin:.78em 0}
+.article-body h1,.article-body h2,.article-body h3,.article-body h4,.article-body h5{color:#101828;line-height:1.35;scroll-margin-top:92px}
+.article-body h1{font-size:1.72em;margin:1.5em 0 .65em}
+.article-body h2{font-size:1.42em;margin:1.65em 0 .62em;padding-bottom:.34em;border-bottom:1px solid #e8ecf1}
+.article-body h3{font-size:1.18em;margin:1.45em 0 .55em}
+.article-body h4{font-size:1.05em;margin:1.25em 0 .5em}
+.article-body ul,.article-body ol{padding-left:1.55em;margin:.75em 0}
+.article-body li{margin:.32em 0}
+.article-body a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c7d2fe}
+.article-body blockquote{margin:1em 0;padding:10px 16px;border-left:4px solid #a5b4fc;background:#f8fafc;color:#475467;border-radius:0 12px 12px 0}
+.article-body code{font-family:"Cascadia Code",Consolas,"SFMono-Regular","Courier New",monospace;font-size:.88em}
+.article-body :not(pre)>code{background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8;border-radius:6px;padding:.12em .42em;word-break:break-word}
+.article-body pre.codeblock{margin:14px 0 18px;padding:15px 17px;background:var(--code-bg);border:1px solid #1e293b;border-radius:14px;overflow-x:auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.article-body pre.codeblock code{color:var(--code-text);font-size:12.8px;line-height:1.65;white-space:pre;word-break:normal}
+.article-body pre.codeblock[data-lang]:before{content:attr(data-lang);display:block;margin-bottom:9px;color:#94a3b8;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.article-body table{width:100%;border-collapse:collapse;margin:15px 0 20px;font-size:13.5px;display:block;max-width:100%;overflow-x:auto;border-radius:12px}
+.article-body th,.article-body td{border:1px solid #d8dee9;padding:9px 11px;vertical-align:top;text-align:left}
+.article-body th{background:#f1f5f9;color:#1e293b;font-weight:800}
+.article-body tr:nth-child(even) td{background:#fafbfc}
+.article-body figure.doc-image{margin:18px 0;text-align:center}
+.article-body figure.doc-image img{max-width:100%;height:auto;border:1px solid #e2e8f0;border-radius:14px;box-shadow:var(--shadow-sm)}
+.article-body hr{border:0;border-top:1px solid #e2e8f0;margin:24px 0}
+.embedded-link,.unknown-card,.empty-notice{margin:14px 0;padding:12px 15px;border:1px solid #dbe3ef;border-left:4px solid var(--primary);background:#f8fafc;border-radius:12px;color:#475467}
+.unknown-card{border-left-color:#f59e0b;background:#fffbeb}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:38px;padding-top:26px;border-top:1px solid #eef0f3}
+.pager a{display:block;border:1px solid var(--border);border-radius:15px;padding:14px 16px;background:#fff;color:inherit;transition:.2s;box-shadow:var(--shadow-sm)}
+.pager a:hover{border-color:#c7d2fe;transform:translateY(-2px);box-shadow:0 12px 24px rgba(79,70,229,.12);text-decoration:none}
+.pager .next{text-align:right}
+.pager .dir{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.pager .ttl{display:block;font-weight:800;color:#1e293b;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager .placeholder{visibility:hidden}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#4338ca 0%,#6d28d9 52%,#9333ea 100%);color:#fff;border-radius:26px;padding:clamp(30px,5vw,52px);box-shadow:0 24px 60px rgba(76,29,149,.28);margin-bottom:30px}
+.hero:after{content:"";position:absolute;right:-120px;top:-120px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero:before{content:"";position:absolute;right:80px;bottom:-160px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero>*{position:relative;z-index:1}
+.hero-badge{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.14em;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);padding:6px 11px;border-radius:999px;margin-bottom:16px}
+.hero h1{margin:0 0 12px;font-size:clamp(30px,5vw,46px);line-height:1.15;letter-spacing:-.03em}
+.hero p{margin:0;max-width:720px;color:rgba(255,255,255,.88);font-size:15.5px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:28px;margin:26px 0 28px}
+.hero-stats b{display:block;font-size:26px;line-height:1.1}
+.hero-stats span{font-size:12.5px;color:rgba(255,255,255,.78)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:11px 19px;font-weight:800;font-size:14px;transition:.2s}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn-primary{background:#fff;color:var(--primary-dark);box-shadow:0 10px 24px rgba(0,0,0,.16)}
+.btn-ghost{border:1px solid rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.1)}
+.home-section{margin-top:34px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 16px}
+.section-head h2{margin:0;font-size:23px;color:#101828;letter-spacing:-.01em}
+.section-head span{color:var(--muted);font-size:13px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:15px}
+.doc-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px;color:inherit;box-shadow:var(--shadow-sm);transition:.22s;min-height:178px}
+.doc-card:hover{text-decoration:none;transform:translateY(-4px);border-color:#c7d2fe;box-shadow:0 18px 34px rgba(16,24,40,.11)}
+.doc-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.doc-num{font-size:11px;font-weight:900;color:var(--primary-dark);background:var(--primary-soft);border-radius:999px;padding:4px 9px}
+.child-badge{font-size:11px;color:#7c3aed;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:999px;padding:3px 8px}
+.doc-card h3{margin:0 0 9px;font-size:16.5px;line-height:1.42;color:#101828}
+.doc-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.doc-card-foot{margin-top:auto;padding-top:14px;color:var(--primary);font-size:13px;font-weight:800}
+.sidebar-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:55}
+@media(max-width:1020px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease;box-shadow:var(--shadow)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-mask.show{display:block}
+  .main-wrap{margin-left:0}
+  .menu-btn{display:inline-grid;place-items:center}
+  .topbar{padding:0 16px}
+  .content-wrap{padding:20px 14px 48px}
+  .article-card{padding:25px 19px;border-radius:16px}
+  .source-link .source-text{display:none}
+  .pager{grid-template-columns:1fr}
+  .pager .next{text-align:left}
+}
+@media print{
+  .reading-progress,.sidebar,.topbar,.pager,.sidebar-mask{display:none!important}
+  .main-wrap{margin:0}
+  .content-wrap{max-width:none;padding:0}
+  .article-card{border:0;box-shadow:none;padding:0}
+  body{background:#fff}
+}
+
+.nav-credit{margin:-2px 10px 6px;color:#98a2b3;font-size:11.5px;line-height:1.55;letter-spacing:0}
+.credits-box{margin:0 0 30px;padding:18px 22px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:16px;box-shadow:var(--shadow-sm);color:#344054;font-size:14.5px;line-height:1.85}
+.credits-box .credits-title{display:block;margin-bottom:8px;color:var(--primary-dark);font-size:11.5px;font-weight:900;letter-spacing:.14em}
+.credits-box .credit-row{display:flex;gap:10px;align-items:baseline;margin-top:6px}
+.credits-box .credit-tag{flex:none;background:var(--primary-soft);color:var(--primary-dark);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.credits-box b{color:#101828}
+
+/* ---- list hierarchy (Yuque sibling lists with data-lake-indent) ---- */
+.article-body ul[data-lake-indent="1"],.article-body ol[data-lake-indent="1"]{margin-left:1.7em;margin-top:.2em}
+.article-body ul[data-lake-indent="2"],.article-body ol[data-lake-indent="2"]{margin-left:3.4em;margin-top:.2em}
+.article-body ul[data-lake-indent="3"],.article-body ol[data-lake-indent="3"]{margin-left:5.1em;margin-top:.2em}
+.article-body ul[data-lake-indent="4"],.article-body ol[data-lake-indent="4"]{margin-left:6.8em;margin-top:.2em}
+.article-body ul[data-lake-indent="1"]>li{list-style-type:circle}
+.article-body ul[data-lake-indent="2"]>li,.article-body ul[data-lake-indent="3"]>li,.article-body ul[data-lake-indent="4"]>li{list-style-type:square}
+.article-body ul[data-lake-indent]>li,.article-body ol[data-lake-indent]>li{color:#475467}
+/* ---- code block file name header ---- */
+.article-body pre.codeblock[data-file]:before{content:attr(data-file);text-transform:none;letter-spacing:.02em;color:#cbd5e1;font-family:"Cascadia Code",Consolas,"SFMono-Regular","Courier New",monospace;font-size:12px;padding-bottom:8px;margin-bottom:11px;border-bottom:1px solid rgba(148,163,184,.22)}
+
+/* ---- polish-v2 ---- */
+::selection{background:#ddd6fe;color:#1e1b4b}
+.article-body h2{position:relative;padding-left:16px}
+.article-body h2:before{content:"";position:absolute;left:0;top:.2em;bottom:.36em;width:4px;border-radius:999px;background:linear-gradient(180deg,#6366f1,#a855f7)}
+.article-body h3{padding-left:11px;border-left:3px solid #a5b4fc}
+.article-body h4{color:#1e293b}
+.article-body blockquote{position:relative;border:0;border-left:4px solid #a5b4fc;background:linear-gradient(90deg,#f5f3ff,#fbfaff);border-radius:0 14px 14px 0;padding:12px 18px}
+.article-body blockquote.answer-box{border-left-color:#10b981;background:linear-gradient(90deg,#ecfdf5,#f7fefb)}
+.article-body blockquote.answer-box>p:first-child{display:inline-block;margin:0 0 6px;background:#d1fae5;color:#047857;font-weight:800;border-radius:999px;padding:1px 12px;font-size:.92em;letter-spacing:.02em}
+.code-wrap{position:relative;margin:14px 0 18px}
+.article-body .code-wrap pre.codeblock{margin:0;padding-right:72px}
+.copy-btn{position:absolute;top:10px;right:10px;z-index:2;border:1px solid rgba(148,163,184,.3);background:rgba(30,41,59,.85);color:#cbd5e1;border-radius:8px;padding:3px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.6;transition:.18s}
+.copy-btn:hover{background:#1e293b;color:#fff;border-color:rgba(148,163,184,.55)}
+.copy-btn.copied{background:#059669;border-color:#059669;color:#fff}
+pre.codeblock::-webkit-scrollbar{height:8px}
+pre.codeblock::-webkit-scrollbar-thumb{background:#334155;border-radius:99px}
+pre.codeblock::-webkit-scrollbar-track{background:transparent}
+.article-body .table-wrap{margin:16px 0 22px;border:1px solid #dbe3ef;border-radius:14px;overflow-x:auto;background:#fff;box-shadow:var(--shadow-sm)}
+.article-body .table-wrap table{display:table;width:100%!important;min-width:360px;margin:0;border:0;border-radius:0;border-collapse:collapse;overflow:visible}
+.article-body .table-wrap th,.article-body .table-wrap td{border:0;border-right:1px solid #eef1f6;border-bottom:1px solid #e8ecf3;padding:10px 14px}
+.article-body .table-wrap tr> :last-child{border-right:0}
+.article-body .table-wrap tbody tr:last-child td{border-bottom:0}
+.article-body .table-wrap tbody tr:nth-child(even) td{background:#fafbff}
+.article-body .table-wrap tbody tr:hover td{background:#f4f6ff}
+.back-top{position:fixed;right:26px;bottom:28px;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:#fff;color:#4338ca;font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 26px rgba(16,24,40,.16);opacity:0;pointer-events:none;transform:translateY(8px);transition:.22s;z-index:70;padding:0}
+.back-top.show{opacity:1;pointer-events:auto;transform:none}
+.back-top:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+@media print{.back-top{display:none}}
+@media(max-width:1020px){.back-top{right:16px;bottom:18px}}
+</style>
+</head>
+<body>
+  <div class="reading-progress" id="readingProgress"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <a href="index.html">
+        <div class="brand-mark">C++</div>
+        <div>
+          <strong>C++高级程序设计</strong>
+          <span>离线复习文档库 · 19 篇</span>
+        </div>
+      </a>
+    </div>
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input id="tocSearch" type="search" placeholder="搜索文档标题…" aria-label="搜索目录">
+      </div>
+    </div>
+    <nav class="toc" id="toc"><li class="nav-section"><div class="nav-section-title"><span>期末题复习</span><span class="nav-count">11</span></div><div class="nav-credit">23级 吴鹏均 整理</div><ul class="nav-list"><li class="nav-doc level-1 expanded" data-search="oop十问"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="OOP%E5%8D%81%E9%97%AE.html"><span class="nav-index">01</span><span class="nav-label">OOP十问</span></a></div></li><li class="nav-doc level-1 expanded" data-search="学长学姐的复习题集"><div class="nav-row"><button class="nav-caret" type="button" aria-label="折叠或展开子目录">▾</button><a class="nav-link" href="%E5%AD%A6%E9%95%BF%E5%AD%A6%E5%A7%90%E7%9A%84%E5%A4%8D%E4%B9%A0%E9%A2%98%E9%9B%86.html"><span class="nav-index">02</span><span class="nav-label">学长学姐的复习题集</span></a></div><ul class="nav-children"><li class="nav-doc level-2 expanded" data-search="复习题集2"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E5%A4%8D%E4%B9%A0%E9%A2%98%E9%9B%862.html"><span class="nav-index">03</span><span class="nav-label">复习题集2</span></a></div></li><li class="nav-doc level-2 expanded active" data-search="复习题集1"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E5%A4%8D%E4%B9%A0%E9%A2%98%E9%9B%861.html"><span class="nav-index">04</span><span class="nav-label">复习题集1</span></a></div></li></ul></li><li class="nav-doc level-1 expanded" data-search="编程题"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E7%BC%96%E7%A8%8B%E9%A2%98.html"><span class="nav-index">05</span><span class="nav-label">编程题</span></a></div></li><li class="nav-doc level-1 expanded" data-search="程序理解题"><div class="nav-row"><button class="nav-caret" type="button" aria-label="折叠或展开子目录">▾</button><a class="nav-link" href="%E7%A8%8B%E5%BA%8F%E7%90%86%E8%A7%A3%E9%A2%98.html"><span class="nav-index">06</span><span class="nav-label">程序理解题</span></a></div><ul class="nav-children"><li class="nav-doc level-2 expanded" data-search="读程序补充题"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E8%AF%BB%E7%A8%8B%E5%BA%8F%E8%A1%A5%E5%85%85%E9%A2%98.html"><span class="nav-index">07</span><span class="nav-label">读程序补充题</span></a></div></li><li class="nav-doc level-2 expanded" data-search="2003"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="2003.html"><span class="nav-index">08</span><span class="nav-label">2003</span></a></div></li><li class="nav-doc level-2 expanded" data-search="2013"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="2013.html"><span class="nav-index">09</span><span class="nav-label">2013</span></a></div></li><li class="nav-doc level-2 expanded" data-search="2020"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="2020.html"><span class="nav-index">10</span><span class="nav-label">2020</span></a></div></li></ul></li><li class="nav-doc level-1 expanded" data-search="简答题"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="%E7%AE%80%E7%AD%94%E9%A2%98.html"><span class="nav-index">11</span><span class="nav-label">简答题</span></a></div></li></ul></li><li class="nav-section"><div class="nav-section-title"><span>知识点复习</span><span class="nav-count">8</span></div><div class="nav-credit">23级 潘佳滨 整理</div><ul class="nav-list"><li class="nav-doc level-1 expanded" data-search="c1、c2、c3"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C1%E3%80%81C2%E3%80%81C3.html"><span class="nav-index">12</span><span class="nav-label">C1、C2、C3</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c4-datatype2"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C4-DataType2.html"><span class="nav-index">13</span><span class="nav-label">C4-DataType2</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c5-pointerfunc"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C5-PointerFunc.html"><span class="nav-index">14</span><span class="nav-label">C5-PointerFunc</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c6-function"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C6-Function.html"><span class="nav-index">15</span><span class="nav-label">C6-Function</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c7、c8-面向对象编程"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C7%E3%80%81C8-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%BC%96%E7%A8%8B.html"><span class="nav-index">16</span><span class="nav-label">C7、C8-面向对象编程</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c9-继承"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C9-%E7%BB%A7%E6%89%BF.html"><span class="nav-index">17</span><span class="nav-label">C9-继承</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c10-多态、重载"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C10-%E5%A4%9A%E6%80%81%E3%80%81%E9%87%8D%E8%BD%BD.html"><span class="nav-index">18</span><span class="nav-label">C10-多态、重载</span></a></div></li><li class="nav-doc level-1 expanded" data-search="c11-特殊操作符重载、模板"><div class="nav-row"><span class="nav-dot" aria-hidden="true"></span><a class="nav-link" href="C11-%E7%89%B9%E6%AE%8A%E6%93%8D%E4%BD%9C%E7%AC%A6%E9%87%8D%E8%BD%BD%E3%80%81%E6%A8%A1%E6%9D%BF.html"><span class="nav-index">19</span><span class="nav-label">C11-特殊操作符重载、模板</span></a></div></li></ul></li></nav>
+    <div class="sidebar-footer">按语雀知识库目录整理</div>
+  </aside>
+  <div class="sidebar-mask" id="sidebarMask"></div>
+  <div class="main-wrap">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="打开目录">☰</button>
+      <div class="breadcrumb"><a href="index.html">总目录</a><span class="sep">/</span><span>期末题复习</span><span class="sep">/</span><span>学长学姐的复习题集</span><span class="sep">/</span><b>复习题集1</b></div>
+      <a class="source-link" href="https://wpj-pjb-talk-it.yuque.com/org-wiki-wpj-pjb-talk-it-cboci0/sbzsss/cqv43a7e9oxigwz0" target="_blank" rel="noopener"><span class="source-text">语雀原文</span><span>↗</span></a>
+    </header>
+    <main class="content-wrap">
+      <article class="article-card">
+        <div class="doc-kicker"><span class="kicker-pill">期末题复习</span><span class="kicker-pill">↳ 学长学姐的复习题集</span></div><h1 class="doc-title">复习题集1</h1>
+        <div class="article-body"><h1 data-lake-id="LK93u" id="LK93u"><span data-lake-id="ua27ac9e1" id="ua27ac9e1">第一大题：简答题</span></h1><blockquote data-lake-id="u86f8ee72" id="u86f8ee72"><p data-lake-id="u4eca8ab1" id="u4eca8ab1"><span data-lake-id="u07eac990" id="u07eac990">注意：考察内容包括：语言的概念特性、各种定义的说明和区别、历史人物等</span></p></blockquote><h1 data-lake-id="Jkct0" id="Jkct0"><span data-lake-id="u7324fa66" id="u7324fa66">第二大题：程序阅读理解</span></h1><blockquote data-lake-id="u271beb69" id="u271beb69"><p data-lake-id="u728b1be8" id="u728b1be8"><span data-lake-id="u66cc6e2b" id="u66cc6e2b">注意：无需考虑头文件及命名空间，假设均已写妥。</span></p></blockquote><h3 data-lake-id="h4m5r" id="h4m5r"><span data-lake-id="ud597433c" id="ud597433c">题目1：返回数组和指针的区别（结构化部分）</span></h3><h4 data-lake-id="gCX03" id="gCX03"><span data-lake-id="u34ea806f" id="u34ea806f">代码</span></h4><pre class="codeblock" data-lang="cpp"><code>char* GetString1()
+{
+    char p[] = "Hello World";
+    return p;
+}
+
+char* GetString2()
+{
+    char *p = "Hello World";
+    return p;
+}
+
+void main(){
+    cout&lt;&lt;"GetString1 returns:"&lt;&lt; GetString1()&lt;&lt;endl;
+    cout&lt;&lt;"GetString2 returns:"&lt;&lt; GetString2()&lt;&lt;endl;
+}</code></pre><p data-lake-id="u07ca1271" id="u07ca1271"><span data-lake-id="ud90b2a9f" id="ud90b2a9f">GetString1返回的地址是p[]数组首地址（return的时候p退化为char*），主要是因为这块内存在函数栈帧消失后，就被系统回收了，显示随机值</span></p><p data-lake-id="u467f17ad" id="u467f17ad"><span data-lake-id="uddc73220" id="uddc73220">而GetString2返回的地址就是"Hello World"字面量的地址，存在只读数据段.rodata中而非函数栈帧</span></p><h4 data-lake-id="x2ngj" id="x2ngj"><span data-lake-id="u90c99c6d" id="u90c99c6d">答案</span></h4><p data-lake-id="u2f796a6f" id="u2f796a6f"><span data-lake-id="u46f426f4" id="u46f426f4">输出两行，第一行</span><code data-lake-id="u1bc32649" id="u1bc32649"><span data-lake-id="u66aad499" id="u66aad499">GetString1 returns:</span></code><span data-lake-id="ue21bc556" id="ue21bc556"> 后面跟的是一串随机的内容，而第二行</span><code data-lake-id="u969fa6ad" id="u969fa6ad"><span data-lake-id="u2cf11ba9" id="u2cf11ba9">GetString2 returns: Hello World</span></code><span data-lake-id="u6bb503aa" id="u6bb503aa">。</span></p><h4 data-lake-id="gW1Nv" id="gW1Nv"><span data-lake-id="u464004d5" id="u464004d5">解析</span></h4><ol list="u09d5fd1c"><li fid="uc710b2d7" data-lake-id="uc3360dfc" id="uc3360dfc"><span data-lake-id="u5a086e22" id="u5a086e22">两个函数的区别在于</span><code data-lake-id="u11937731" id="u11937731"><span data-lake-id="ua8725e60" id="ua8725e60">GetString1</span></code><span data-lake-id="u40e94249" id="u40e94249">中是一个数组，而</span><code data-lake-id="ua656c3e1" id="ua656c3e1"><span data-lake-id="ufbbeddd9" id="ufbbeddd9">GetString2</span></code><span data-lake-id="ubc3c64a8" id="ubc3c64a8">中是一个指针。</span></li><li fid="uc710b2d7" data-lake-id="u8129f851" id="u8129f851"><span data-lake-id="u881dd9de" id="u881dd9de">当运行到</span><code data-lake-id="uf018a691" id="uf018a691"><span data-lake-id="ud725274c" id="ud725274c">GetString1</span></code><span data-lake-id="u9b575510" id="u9b575510">时，</span><code data-lake-id="u229386e4" id="u229386e4"><span data-lake-id="ua655e1e4" id="ua655e1e4">p</span></code><span data-lake-id="u12e99a3a" id="u12e99a3a">是一个数组，会开辟一块内存，并拷贝</span><code data-lake-id="ue459a15d" id="ue459a15d"><span data-lake-id="u94e76cff" id="u94e76cff">"Hello World"</span></code><span data-lake-id="u17becafb" id="u17becafb">初始化该数组。接着返回数组的首地址并退出该函数。由于</span><code data-lake-id="ue75f0755" id="ue75f0755"><span data-lake-id="u41d81a78" id="u41d81a78">p</span></code><span data-lake-id="ue217e25f" id="ue217e25f">是</span><code data-lake-id="u419ab205" id="u419ab205"><span data-lake-id="u2c871cd7" id="u2c871cd7">GetString1</span></code><span data-lake-id="u1f27c185" id="u1f27c185">内的一个局部变量，当运行到这个函数外面的时候，这个数组的内存会被释放掉。因此在</span><code data-lake-id="u8917ecd7" id="u8917ecd7"><span data-lake-id="u8d7ce2a8" id="u8d7ce2a8">main</span></code><span data-lake-id="u52a6b4c8" id="u52a6b4c8">函数里再去访问这个数组的内容时，结果是随机的。</span></li><li fid="uc710b2d7" data-lake-id="u30634fc7" id="u30634fc7"><span data-lake-id="u1f0d8684" id="u1f0d8684">当运行到</span><code data-lake-id="u6db52329" id="u6db52329"><span data-lake-id="u2b438ded" id="u2b438ded">GetString2</span></code><span data-lake-id="u92f5d894" id="u92f5d894">时，</span><code data-lake-id="uc6287e68" id="uc6287e68"><span data-lake-id="u37f330d2" id="u37f330d2">p</span></code><span data-lake-id="u45df500c" id="u45df500c">是一个指针，它指向的是字符串常量区的一个常量字符串。该常量字符串是全局的，并不会因为退出函数</span><code data-lake-id="udd8ffa79" id="udd8ffa79"><span data-lake-id="ue4514bf8" id="ue4514bf8">GetString2</span></code><span data-lake-id="u1ad0d284" id="u1ad0d284">而被释放掉。因此在</span><code data-lake-id="ubcada531" id="ubcada531"><span data-lake-id="u9c6c01d4" id="u9c6c01d4">main</span></code><span data-lake-id="u6eb832bc" id="u6eb832bc">中仍然能根据</span><code data-lake-id="u6502272e" id="u6502272e"><span data-lake-id="uae6ff8e5" id="uae6ff8e5">GetString2</span></code><span data-lake-id="uc16154e2" id="uc16154e2">返回的地址得到字符串</span><code data-lake-id="u50bbec75" id="u50bbec75"><span data-lake-id="u410e5445" id="u410e5445">"Hello World"</span></code><span data-lake-id="u73d931a3" id="u73d931a3">。</span></li></ol><h3 data-lake-id="EpyoG" id="EpyoG"><span data-lake-id="u3fb058d8" id="u3fb058d8">题目2：缺省参数（面向对象部分）</span></h3><h4 data-lake-id="CNkii" id="CNkii"><span data-lake-id="u85152c9e" id="u85152c9e">代码</span></h4><pre class="codeblock" data-lang="cpp"><code>class A
+{
+public:
+    virtual void Fun(int number = 10)
+    {
+        cout &lt;&lt; "A::Fun with number " &lt;&lt; number;
+    }
+};
+
+class B: public A
+{
+public:
+    virtual void Fun(int number = 20)
+    {
+        cout &lt;&lt; "B::Fun with number " &lt;&lt; number;
+    }
+};
+
+void main()
+{
+    B b;
+    A &amp;a = b;
+    a.Fun();
+}</code></pre><p data-lake-id="ucc4cef3b" id="ucc4cef3b"><span data-lake-id="u248f03a7" id="u248f03a7">虚函数实现的多态是动态绑定（运行时决定调用的函数）</span></p><p data-lake-id="ud5f25a08" id="ud5f25a08"><span data-lake-id="ub8be9228" id="ub8be9228">而虚函数里面的默认参数是静态绑定（编译期决定，根据类型来绑定的）</span></p><h4 data-lake-id="ES0Rn" id="ES0Rn"><span data-lake-id="uc549f6e6" id="uc549f6e6">答案</span></h4><p data-lake-id="u5f16db3d" id="u5f16db3d"><span data-lake-id="u28396041" id="u28396041">输出</span><code data-lake-id="u9ab806d1" id="u9ab806d1"><span data-lake-id="uf377ec38" id="uf377ec38">B::Fun with number 10</span></code></p><h4 data-lake-id="kIADm" id="kIADm"><span data-lake-id="u02badd51" id="u02badd51">解析</span></h4><ol list="u8ee42c70"><li fid="u92446dfe" data-lake-id="ue45fe460" id="ue45fe460"><span data-lake-id="ua034b000" id="ua034b000">由于</span><code data-lake-id="u2540fbe7" id="u2540fbe7"><span data-lake-id="u3cc482f6" id="u3cc482f6">a</span></code><span data-lake-id="ud34d7884" id="ud34d7884">是一个指向</span><code data-lake-id="ue831fa36" id="ue831fa36"><span data-lake-id="uf2c02455" id="uf2c02455">B</span></code><span data-lake-id="u56a5f52f" id="u56a5f52f">实例的引用，因此在运行的时候会调用</span><code data-lake-id="uf7488bb4" id="uf7488bb4"><span data-lake-id="udf133a62" id="udf133a62">B::Fun</span></code><span data-lake-id="u77eea588" id="u77eea588">。但缺省参数是在编译期决定的。在编译的时候，编译器只知道</span><code data-lake-id="u82d8bbfe" id="u82d8bbfe"><span data-lake-id="uc012f6c5" id="uc012f6c5">a</span></code><span data-lake-id="u91addb8c" id="u91addb8c">是一个</span><code data-lake-id="u51477ccb" id="u51477ccb"><span data-lake-id="ubc1a6c0b" id="ubc1a6c0b">A</span></code><span data-lake-id="u85a0eed2" id="u85a0eed2">类型的引用，具体指向什么类型在编译期无法确定，因此会按照</span><code data-lake-id="ue53c6ca9" id="ue53c6ca9"><span data-lake-id="ub36afe15" id="ub36afe15">A::Fun</span></code><span data-lake-id="u195962ef" id="u195962ef">的声明把缺省参数</span><code data-lake-id="ud9188eac" id="ud9188eac"><span data-lake-id="u56906b25" id="u56906b25">number</span></code><span data-lake-id="u17bbc0d4" id="u17bbc0d4">设为10。</span></li><li fid="u92446dfe" data-lake-id="ua1be1f06" id="ua1be1f06"><span data-lake-id="u80da2979" id="u80da2979">本题的关键在于理解：确定缺省参数的值是在编译时，但确定引用、指针的虚函数调用哪个类型的函数是在运行时。</span></li></ol><h3 data-lake-id="gXgDR" id="gXgDR"><span data-lake-id="u75ed7126" id="u75ed7126">题目3：二维数组</span></h3><h4 data-lake-id="tXlEl" id="tXlEl"><span data-lake-id="u81b061fe" id="u81b061fe">代码</span></h4><pre class="codeblock" data-lang="cpp"><code>void main()  
+{ 
+    int m[3][3]={ {1}, {2}, {3} }, n[3][3]={ 1, 2, 3 };
+
+    cout &lt;&lt; m[1][0]+n[0][0] &lt;&lt; endl;
+    cout &lt;&lt; m[0][1]+n[1][0] &lt;&lt; endl; 
+}</code></pre><h4 data-lake-id="zsLrV" id="zsLrV"><span data-lake-id="u94d70cff" id="u94d70cff">答案</span></h4><p data-lake-id="u88055d9a" id="u88055d9a"><span data-lake-id="u1635e7f3" id="u1635e7f3">输出两行，第一行：3；第二行：0</span></p><h4 data-lake-id="rvMJg" id="rvMJg"><span data-lake-id="u497c0147" id="u497c0147">解析</span></h4><ol list="u9daf0b62"><li fid="ueac1a1ee" data-lake-id="u4bdc7337" id="u4bdc7337"><code data-lake-id="u2a26c94d" id="u2a26c94d"><span data-lake-id="u16dee571" id="u16dee571" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">int m[3][3] = { {1}, {2}, {3} };</span></code><span data-lake-id="u1a681ecf" id="u1a681ecf" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">：按 “行” 初始化</span></li></ol><p data-lake-id="u558d7d47" id="u558d7d47"><span data-lake-id="u0faf511d" id="u0faf511d" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">这种初始化方式是 </span><strong><span data-lake-id="u7d8ba9c5" id="u7d8ba9c5" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">“按行分组初始化”</span></strong><span data-lake-id="u0b7bb19a" id="u0b7bb19a" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">，大括号嵌套对应 “二维数组的行”：</span></p><ul list="u92ac49ef"><li fid="u99b0e84c" data-lake-id="u5a8958bd" id="u5a8958bd"><span data-lake-id="u5037e15c" id="u5037e15c" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">第一层大括号 </span><code data-lake-id="udc8805df" id="udc8805df"><span data-lake-id="ueff7f7cb" id="ueff7f7cb" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">{...}</span></code><span data-lake-id="u00dcb0e0" id="u00dcb0e0" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)"> 包裹整个二维数组；</span></li><li fid="u99b0e84c" data-lake-id="u23d6daa8" id="u23d6daa8"><span data-lake-id="u38cb1628" id="u38cb1628" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">第二层每个 </span><code data-lake-id="ub4fd728d" id="ub4fd728d"><span data-lake-id="u42eaadd7" id="u42eaadd7" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">{}</span></code><span data-lake-id="ub4144ab8" id="ub4144ab8" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)"> 对应一行（</span><code data-lake-id="u50589d28" id="u50589d28"><span data-lake-id="ua9b6091a" id="ua9b6091a" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[0]</span></code><span data-lake-id="uedf3b3f3" id="uedf3b3f3" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">、</span><code data-lake-id="u641fad25" id="u641fad25"><span data-lake-id="u73cdaab1" id="u73cdaab1" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[1]</span></code><span data-lake-id="u95efefef" id="u95efefef" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">、</span><code data-lake-id="uc98bf8e2" id="uc98bf8e2"><span data-lake-id="u7a5964bc" id="u7a5964bc" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[2]</span></code><span data-lake-id="u2c7a3d20" id="u2c7a3d20" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)"> 这三个一维数组）；</span></li><li fid="u99b0e84c" data-lake-id="u9e246174" id="u9e246174"><span data-lake-id="u32ef4e29" id="u32ef4e29" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">初始化规则：</span></li></ul><ol list="ud488b238" data-lake-indent="1"><li fid="ub94f2d57" data-lake-id="ufc2d77e7" id="ufc2d77e7"><code data-lake-id="u16996743" id="u16996743"><span data-lake-id="u4e35caf2" id="u4e35caf2" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">{1}</span></code><span data-lake-id="u37da53c2" id="u37da53c2" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)"> 对应第一行 </span><code data-lake-id="ue219383c" id="ue219383c"><span data-lake-id="u2acc1430" id="u2acc1430" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[0]</span></code><span data-lake-id="uf0099a94" id="uf0099a94" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">：只初始化第一个元素 </span><code data-lake-id="u68cbce77" id="u68cbce77"><span data-lake-id="u3175e85b" id="u3175e85b" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[0][0] = 1</span></code><span data-lake-id="u8adb2ff2" id="u8adb2ff2" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">，该行剩余元素 </span><code data-lake-id="ub22817d4" id="ub22817d4"><span data-lake-id="u5dfb9c19" id="u5dfb9c19" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[0][1]</span></code><span data-lake-id="uf841b1cd" id="uf841b1cd" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">、</span><code data-lake-id="u0280357d" id="u0280357d"><span data-lake-id="u9ed03448" id="u9ed03448" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[0][2]</span></code><span data-lake-id="ue5a8a29c" id="ue5a8a29c" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)"> 自动补 </span><code data-lake-id="u27090fbd" id="u27090fbd"><span data-lake-id="u2018d338" id="u2018d338" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></code><span data-lake-id="u96b71ea0" id="u96b71ea0" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">；</span></li><li fid="ub94f2d57" data-lake-id="ubad5cbe8" id="ubad5cbe8"><code data-lake-id="u2de02b3a" id="u2de02b3a"><span data-lake-id="u07145b57" id="u07145b57" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">{2}</span></code><span data-lake-id="u0cba8d19" id="u0cba8d19" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)"> 对应第二行 </span><code data-lake-id="uc48dddc4" id="uc48dddc4"><span data-lake-id="u44076615" id="u44076615" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[1]</span></code><span data-lake-id="u84a3ed47" id="u84a3ed47" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">：只初始化第一个元素 </span><code data-lake-id="u74e8fd1e" id="u74e8fd1e"><span data-lake-id="uae78c239" id="uae78c239" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[1][0] = 2</span></code><span data-lake-id="uc74e8503" id="uc74e8503" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">，该行剩余元素 </span><code data-lake-id="u480db635" id="u480db635"><span data-lake-id="u9befc850" id="u9befc850" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[1][1]</span></code><span data-lake-id="uf745fd96" id="uf745fd96" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">、</span><code data-lake-id="uaa3ffb3b" id="uaa3ffb3b"><span data-lake-id="ud2629ecf" id="ud2629ecf" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[1][2]</span></code><span data-lake-id="u65aa4590" id="u65aa4590" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)"> 自动补 </span><code data-lake-id="ubb1fa3fb" id="ubb1fa3fb"><span data-lake-id="u6aaf8294" id="u6aaf8294" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></code><span data-lake-id="u059af876" id="u059af876" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">；</span></li><li fid="ub94f2d57" data-lake-id="u5bdbee3d" id="u5bdbee3d"><code data-lake-id="u9e9528a7" id="u9e9528a7"><span data-lake-id="uda90c3c6" id="uda90c3c6" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">{3}</span></code><span data-lake-id="u60dd8ac5" id="u60dd8ac5" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)"> 对应第三行 </span><code data-lake-id="u74008a76" id="u74008a76"><span data-lake-id="u96ccfea8" id="u96ccfea8" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[2]</span></code><span data-lake-id="ua641a561" id="ua641a561" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">：只初始化第一个元素 </span><code data-lake-id="ub04ec268" id="ub04ec268"><span data-lake-id="u5f0a886c" id="u5f0a886c" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[2][0] = 3</span></code><span data-lake-id="udc7eff14" id="udc7eff14" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">，该行剩余元素 </span><code data-lake-id="u955154fe" id="u955154fe"><span data-lake-id="u1500057c" id="u1500057c" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[2][1]</span></code><span data-lake-id="u37df920e" id="u37df920e" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">、</span><code data-lake-id="u87918dde" id="u87918dde"><span data-lake-id="ub062983b" id="ub062983b" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[2][2]</span></code><span data-lake-id="u4e043e23" id="u4e043e23" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)"> 自动补 </span><code data-lake-id="ua3f652c2" id="ua3f652c2"><span data-lake-id="u2d5ded32" id="u2d5ded32" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></code><span data-lake-id="u2d9c44b9" id="u2d9c44b9" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">；</span></li></ol><p data-lake-id="ua8f6d3cd" id="ua8f6d3cd"><span data-lake-id="u58517edf" id="u58517edf" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">最终 </span><code data-lake-id="u609906a7" id="u609906a7"><span data-lake-id="ue925b13f" id="ue925b13f" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m</span></code><span data-lake-id="u8955bf0b" id="u8955bf0b" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)"> 数组的完整值：</span></p><table data-lake-id="kiKSR" id="kiKSR" margin="true" class="lake-table" style="width: 748px"><colgroup><col width="187"><col width="187"><col width="187"><col width="187"></colgroup><tbody><tr data-lake-id="u34cb834d" id="u34cb834d"><td data-lake-id="u4516e85f" id="u4516e85f" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="ud837cae6" id="ud837cae6" style="text-align: center"><strong><span data-lake-id="u424e40b3" id="u424e40b3" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">行 / 列</span></strong></p></td><td data-lake-id="u0308d75b" id="u0308d75b" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u153066ac" id="u153066ac" style="text-align: center"><strong><span data-lake-id="u73e07af5" id="u73e07af5" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">列 0</span></strong></p></td><td data-lake-id="uaaff084e" id="uaaff084e" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u6922d720" id="u6922d720" style="text-align: center"><strong><span data-lake-id="ua5e1a9e2" id="ua5e1a9e2" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">列 1</span></strong></p></td><td data-lake-id="uf9bfa0fb" id="uf9bfa0fb" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u9d85e313" id="u9d85e313" style="text-align: center"><strong><span data-lake-id="u595024e8" id="u595024e8" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">列 2</span></strong></p></td></tr><tr data-lake-id="u58c6398b" id="u58c6398b"><td data-lake-id="ud361cac2" id="ud361cac2" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u1bb5acb4" id="u1bb5acb4"><span data-lake-id="uea0a419d" id="uea0a419d" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[0]</span></p></td><td data-lake-id="u94415c08" id="u94415c08" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u163c1b27" id="u163c1b27"><span data-lake-id="u2b3a9b32" id="u2b3a9b32" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">1</span></p></td><td data-lake-id="u53e768dc" id="u53e768dc" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="uaaf0aa9f" id="uaaf0aa9f"><span data-lake-id="u44f37ad9" id="u44f37ad9" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></p></td><td data-lake-id="ubb3728ca" id="ubb3728ca" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u040cc9da" id="u040cc9da"><span data-lake-id="ufb1f68e7" id="ufb1f68e7" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></p></td></tr><tr data-lake-id="u9eb8df82" id="u9eb8df82"><td data-lake-id="u2da0ea31" id="u2da0ea31" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u257df5cf" id="u257df5cf"><span data-lake-id="u761f2734" id="u761f2734" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[1]</span></p></td><td data-lake-id="u3d4fd295" id="u3d4fd295" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u54b7098e" id="u54b7098e"><span data-lake-id="u1caab7a6" id="u1caab7a6" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">2</span></p></td><td data-lake-id="ubbcbe532" id="ubbcbe532" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="uc756d2c0" id="uc756d2c0"><span data-lake-id="u958cfe27" id="u958cfe27" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></p></td><td data-lake-id="ucbd36a82" id="ucbd36a82" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u942fbc06" id="u942fbc06"><span data-lake-id="ue3824c31" id="ue3824c31" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></p></td></tr><tr data-lake-id="u56dab33e" id="u56dab33e"><td data-lake-id="u87678891" id="u87678891" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="uee6b3116" id="uee6b3116"><span data-lake-id="u6cd8146b" id="u6cd8146b" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">m[2]</span></p></td><td data-lake-id="u20103f14" id="u20103f14" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="ubbcab012" id="ubbcab012"><span data-lake-id="u30ae1bad" id="u30ae1bad" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">3</span></p></td><td data-lake-id="u14bfa201" id="u14bfa201" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u378aee36" id="u378aee36"><span data-lake-id="ue8e1e97c" id="ue8e1e97c" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></p></td><td data-lake-id="u6584bd77" id="u6584bd77" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u970fcc4d" id="u970fcc4d"><span data-lake-id="u57d15aab" id="u57d15aab" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></p></td></tr></tbody></table><ol list="u79e8be17" start="2"><li fid="u436548d8" data-lake-id="ue6e2d9f2" id="ue6e2d9f2"><code data-lake-id="ud6541734" id="ud6541734"><span data-lake-id="u7e86211a" id="u7e86211a" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">int n[3][3] = { 1, 2, 3 };</span></code><span data-lake-id="u6fe14c7c" id="u6fe14c7c" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">：按 “元素顺序” 初始化（无行分组）</span></li></ol><p data-lake-id="ubf0592ee" id="ubf0592ee"><span data-lake-id="ue0d8a8b0" id="ue0d8a8b0" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">这种初始化方式是 </span><strong><span data-lake-id="u0a46d6c6" id="u0a46d6c6" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">“扁平化初始化”</span></strong><span data-lake-id="uce9e145c" id="uce9e145c" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">（省略行分组的大括号），编译器会按 “行优先” 顺序填充元素：</span></p><ul list="ud5f3492d"><li fid="u4c748bb9" data-lake-id="u4be724bf" id="u4be724bf"><span data-lake-id="u8d60dece" id="u8d60dece" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">初始化规则：从第一行第一个元素开始，依次填充，填完一行再填下一行，未填充的元素自动补 </span><code data-lake-id="ue6972ae0" id="ue6972ae0"><span data-lake-id="u5452942a" id="u5452942a" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></code><span data-lake-id="ud68847e2" id="ud68847e2" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">；</span></li></ul><ol list="ud1cfc0c1" data-lake-indent="1"><li fid="ueb027537" data-lake-id="u2d47cb1b" id="u2d47cb1b"><code data-lake-id="udb6d369f" id="udb6d369f"><span data-lake-id="u826f7a54" id="u826f7a54" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">1</span></code><span data-lake-id="uccd6c570" id="uccd6c570" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)"> 填充 </span><code data-lake-id="u9d769cc8" id="u9d769cc8"><span data-lake-id="uc570a6c8" id="uc570a6c8" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">n[0][0] = 1</span></code><span data-lake-id="u09bb6fcb" id="u09bb6fcb" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">；</span></li><li fid="ueb027537" data-lake-id="u342d9e55" id="u342d9e55"><code data-lake-id="ue7ce409b" id="ue7ce409b"><span data-lake-id="u24320cc4" id="u24320cc4" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">2</span></code><span data-lake-id="ude7153e8" id="ude7153e8" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)"> 填充 </span><code data-lake-id="u0c2e545e" id="u0c2e545e"><span data-lake-id="u1dd09b4d" id="u1dd09b4d" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">n[0][1] = 2</span></code><span data-lake-id="u79932760" id="u79932760" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">；</span></li><li fid="ueb027537" data-lake-id="u08ad4934" id="u08ad4934"><code data-lake-id="ua9a9db2e" id="ua9a9db2e"><span data-lake-id="ue0bec867" id="ue0bec867" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">3</span></code><span data-lake-id="u60bf302b" id="u60bf302b" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)"> 填充 </span><code data-lake-id="u9ff2569b" id="u9ff2569b"><span data-lake-id="u55f433bf" id="u55f433bf" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">n[0][2] = 3</span></code><span data-lake-id="u4882855d" id="u4882855d" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">；</span></li><li fid="ueb027537" data-lake-id="u023d025a" id="u023d025a"><span data-lake-id="u746c563d" id="u746c563d" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">第一行填满后，第二行（</span><code data-lake-id="uccb9e0a6" id="uccb9e0a6"><span data-lake-id="ub1121276" id="ub1121276" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">n[1]</span></code><span data-lake-id="u4ca61e0f" id="u4ca61e0f" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">）、第三行（</span><code data-lake-id="u76356fac" id="u76356fac"><span data-lake-id="ua9fc21ba" id="ua9fc21ba" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">n[2]</span></code><span data-lake-id="u3057f824" id="u3057f824" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">）的所有元素均未显式初始化，全部补 </span><code data-lake-id="u0da59a2a" id="u0da59a2a"><span data-lake-id="u6f8847dd" id="u6f8847dd" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></code><span data-lake-id="uad14deeb" id="uad14deeb" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">；</span></li></ol><p data-lake-id="u41c2ee9d" id="u41c2ee9d"><span data-lake-id="u0a677afd" id="u0a677afd" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">最终 </span><code data-lake-id="ue86d4e62" id="ue86d4e62"><span data-lake-id="ude95be34" id="ude95be34" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">n</span></code><span data-lake-id="u29164234" id="u29164234" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)"> 数组的完整值：</span></p><table data-lake-id="YNQ30" id="YNQ30" margin="true" class="lake-table" style="width: 748px"><colgroup><col width="187"><col width="187"><col width="187"><col width="187"></colgroup><tbody><tr data-lake-id="u273065d1" id="u273065d1"><td data-lake-id="u904898b7" id="u904898b7" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u1eec65c1" id="u1eec65c1" style="text-align: center"><strong><span data-lake-id="u5b2eadb8" id="u5b2eadb8" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">行 / 列</span></strong></p></td><td data-lake-id="u23bb2aff" id="u23bb2aff" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u4d838d00" id="u4d838d00" style="text-align: center"><strong><span data-lake-id="u47a5e5a5" id="u47a5e5a5" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">列 0</span></strong></p></td><td data-lake-id="u3386e255" id="u3386e255" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="ud873d987" id="ud873d987" style="text-align: center"><strong><span data-lake-id="u71ffd174" id="u71ffd174" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">列 1</span></strong></p></td><td data-lake-id="u78ba522f" id="u78ba522f" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u6a8c8d06" id="u6a8c8d06" style="text-align: center"><strong><span data-lake-id="u8415932d" id="u8415932d" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">列 2</span></strong></p></td></tr><tr data-lake-id="u8bcbfaa2" id="u8bcbfaa2"><td data-lake-id="ud15854a0" id="ud15854a0" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="uacec0911" id="uacec0911"><span data-lake-id="uf70f700b" id="uf70f700b" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">n[0]</span></p></td><td data-lake-id="u125393ee" id="u125393ee" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="ua5c2835b" id="ua5c2835b"><span data-lake-id="u2eabdfcd" id="u2eabdfcd" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">1</span></p></td><td data-lake-id="ud306106b" id="ud306106b" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="ucfee5891" id="ucfee5891"><span data-lake-id="u4422e163" id="u4422e163" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">2</span></p></td><td data-lake-id="uc34bca3e" id="uc34bca3e" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u746cbaeb" id="u746cbaeb"><span data-lake-id="uc8fe0fcb" id="uc8fe0fcb" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">3</span></p></td></tr><tr data-lake-id="u350f48c4" id="u350f48c4"><td data-lake-id="u96a00263" id="u96a00263" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="ue8a04483" id="ue8a04483"><span data-lake-id="uc7d296e9" id="uc7d296e9" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">n[1]</span></p></td><td data-lake-id="ucc35be78" id="ucc35be78" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="ub7ca4d38" id="ub7ca4d38"><span data-lake-id="u41207606" id="u41207606" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></p></td><td data-lake-id="u63b1db2e" id="u63b1db2e" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u92fca6b2" id="u92fca6b2"><span data-lake-id="u2c787177" id="u2c787177" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></p></td><td data-lake-id="u5f7e2b4a" id="u5f7e2b4a" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u87da7a56" id="u87da7a56"><span data-lake-id="u6618527b" id="u6618527b" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></p></td></tr><tr data-lake-id="uc99f188d" id="uc99f188d"><td data-lake-id="uedcac7ad" id="uedcac7ad" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u8b8dd606" id="u8b8dd606"><span data-lake-id="u778ff446" id="u778ff446" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">n[2]</span></p></td><td data-lake-id="u4e75378e" id="u4e75378e" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u5199ceda" id="u5199ceda"><span data-lake-id="uba2620f9" id="uba2620f9" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></p></td><td data-lake-id="u513c1446" id="u513c1446" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="u8abdc7c2" id="u8abdc7c2"><span data-lake-id="u3a658329" id="u3a658329" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></p></td><td data-lake-id="u3903883d" id="u3903883d" style="background-color: rgba(0, 0, 0, 0)"><p data-lake-id="ufb6761ab" id="ufb6761ab"><span data-lake-id="ud5ae07db" id="ud5ae07db" style="color: rgb(31, 35, 41); background-color: rgba(0, 0, 0, 0)">0</span></p></td></tr></tbody></table><h3 data-lake-id="KgL7M" id="KgL7M"><span data-lake-id="u857928ca" id="u857928ca">题目4：虚函数</span></h3><h4 data-lake-id="tHSll" id="tHSll"><span data-lake-id="uaa304b0e" id="uaa304b0e">代码</span></h4><pre class="codeblock" data-lang="cpp"><code>class A{
+public:
+    virtual void fun1()
+    { 
+        cout&lt;&lt;"调用A::fun1()\n"; 
+    }
+    void fun2()
+    { 
+        fun1();  
+    }
+};
+
+class B:public A{
+public:
+    void fun1()
+    { 
+        cout&lt;&lt;"调用B::fun1()\n"; 
+    }
+};
+
+void print(A&amp; a)
+{ 
+    a.fun1(); 
+}
+
+void main()
+{ 
+    A a,*pa;
+    B b;
+
+    b.fun1();
+
+    pa=&amp;a; 
+    pa-&gt;fun1();
+
+    pa=&amp;b; 
+    pa-&gt;fun1();
+
+    print(a);
+    print(b);
+}</code></pre><h4 data-lake-id="ByGnY" id="ByGnY"><span data-lake-id="u30868618" id="u30868618">答案</span></h4><p data-lake-id="u49d13916" id="u49d13916"><span data-lake-id="ub76201e1" id="ub76201e1">输出5行，依次为：</span></p><pre class="codeblock" data-lang="plain"><code>调用B::fun1()
+调用A::fun1()
+调用B::fun1()
+调用A::fun1()
+调用B::fun1()</code></pre><h3 data-lake-id="v3OMn" id="v3OMn"><span data-lake-id="uaf4aa022" id="uaf4aa022">题目5：数组，字符串的比较</span></h3><h4 data-lake-id="ATWLD" id="ATWLD"><span data-lake-id="u23691e0b" id="u23691e0b">代码</span></h4><pre class="codeblock" data-lang="cpp"><code>void main() 
+{
+    char str1[] = "abc";
+    char str2[] = "abc";
+
+    const char str3[] = "abc";
+    const char str4[] = "abc";
+
+    const char *str5 = "abc";
+    const char *str6 = "abc";
+
+    char *str7 = "abc";
+    char *str8 = "abc";
+
+    cout &lt;&lt; ( str1 == str2 ) &lt;&lt; endl;
+    cout &lt;&lt; ( str3 == str4 ) &lt;&lt; endl;
+    cout &lt;&lt; ( str5 == str6 ) &lt;&lt; endl;
+    cout &lt;&lt; ( str7 == str8 ) &lt;&lt; endl;
+}</code></pre><h4 data-lake-id="n89Di" id="n89Di"><span data-lake-id="uc3c9ca50" id="uc3c9ca50">答案</span></h4><p data-lake-id="u1e607174" id="u1e607174"><code data-lake-id="ue2869262" id="ue2869262"><span data-lake-id="u362a4d7d" id="u362a4d7d">0 0 1 1</span></code></p><h4 data-lake-id="nZYP9" id="nZYP9"><span data-lake-id="u4337decc" id="u4337decc">解析</span></h4><p data-lake-id="u315f78c9" id="u315f78c9"><code data-lake-id="u698e7883" id="u698e7883"><span data-lake-id="u991ab282" id="u991ab282">str1,str2,str3,str4</span></code><span data-lake-id="u0eff11d6" id="u0eff11d6">是数组变量，它们有各自的内存空间；而</span><code data-lake-id="u95fcec41" id="u95fcec41"><span data-lake-id="u88548930" id="u88548930">str5,str6,str7,str8</span></code><span data-lake-id="uab30e9c5" id="uab30e9c5">是指针，它们指向相同的常量区域。</span><code data-lake-id="u49ec73cf" id="u49ec73cf"><span data-lake-id="u0ed73572" id="u0ed73572">const</span></code><span data-lake-id="uc27ce0d4" id="uc27ce0d4">的目的是混淆视听。</span></p><h3 data-lake-id="jHh1f" id="jHh1f"><span data-lake-id="u50bb534d" id="u50bb534d">题目6：数组，指针</span></h3><h4 data-lake-id="jQZuv" id="jQZuv"><span data-lake-id="u8c96172f" id="u8c96172f">代码</span></h4><pre class="codeblock" data-lang="cpp"><code>void main() 
+{
+    int a[5]={1,2,3,4,5};
+    int *ptr=(int *)(&amp;a+1);
+    cout &lt;&lt; *(a+1) &lt;&lt; ", " &lt;&lt; *(ptr-1) &lt;&lt; endl;
+}</code></pre><h4 data-lake-id="sbiOU" id="sbiOU"><span data-lake-id="ue254d304" id="ue254d304">答案</span></h4><p data-lake-id="u0b3448dc" id="u0b3448dc"><code data-lake-id="u575f02ae" id="u575f02ae"><span data-lake-id="ue0a2f118" id="ue0a2f118">2, 5</span></code></p><h4 data-lake-id="a2fqW" id="a2fqW"><span data-lake-id="uc079af82" id="uc079af82">解析</span></h4><p data-lake-id="u1e585606" id="u1e585606"><span data-lake-id="u99ce9087" id="u99ce9087">以B[5]为例</span></p><pre class="codeblock" data-lang="json"><code>typeid of B: int [5]
+
+typeid of &amp;B: int (*) [5]</code></pre><p data-lake-id="u1bc21f6f" id="u1bc21f6f"><code data-lake-id="u64165b29" id="u64165b29"><span data-lake-id="u72251066" id="u72251066">*(a+1)</span></code><span data-lake-id="u3b7a07d6" id="u3b7a07d6">就是</span><code data-lake-id="u054b5584" id="u054b5584"><span data-lake-id="u66dfc178" id="u66dfc178">a[1]</span></code><span data-lake-id="uc59e1dbe" id="uc59e1dbe">，</span><code data-lake-id="u3d7326e4" id="u3d7326e4"><span data-lake-id="ud0dba60b" id="ud0dba60b">*(ptr-1)</span></code><span data-lake-id="u8e560d5a" id="u8e560d5a">就是</span><code data-lake-id="u5afbc026" id="u5afbc026"><span data-lake-id="ub23997b7" id="ub23997b7">a[4]</span></code><span data-lake-id="ufb4dcdb4" id="ufb4dcdb4">。</span><code data-lake-id="u6644244e" id="u6644244e"><span data-lake-id="uc8067199" id="uc8067199">&amp;a+1</span></code><span data-lake-id="u0781568a" id="u0781568a">不是首地址+1，系统会认为是偏移一个数组的大小（本例是5个</span><code data-lake-id="u6fe71a38" id="u6fe71a38"><span data-lake-id="u805477ca" id="u805477ca">int</span></code><span data-lake-id="u11aa91b4" id="u11aa91b4">）。</span></p><h3 data-lake-id="giYTH" id="giYTH"><span data-lake-id="u9e134ba2" id="u9e134ba2">题目7：成员变量初始化</span></h3><h4 data-lake-id="uaivL" id="uaivL"><span data-lake-id="u766cde68" id="u766cde68">代码</span></h4><pre class="codeblock" data-lang="cpp"><code>class base
+{
+private:
+    int m_i;
+    int m_j;
+public:
+    base( int i ) : m_j(i),m_i(m_j) {}
+    base() : m_j(0),m_i(m_j){}
+    int get_i() {return m_i;}
+    int get_j() {return m_j;}
+};
+
+void main ()
+{
+    base obj(98);
+    cout &lt;&lt; obj.get_i() &lt;&lt;endl&lt;&lt; obj.get_j() &lt;&lt;endl;
+}</code></pre><h4 data-lake-id="M6H6d" id="M6H6d"><span data-lake-id="u8a21eb85" id="u8a21eb85">答案</span></h4><p data-lake-id="u18233bed" id="u18233bed"><span data-lake-id="u13c7a650" id="u13c7a650">输出结果第一个为随机数，第二个是98。</span></p><h4 data-lake-id="iSJ37" id="iSJ37"><span data-lake-id="u5284ebb2" id="u5284ebb2">解析</span></h4><p data-lake-id="u514290eb" id="u514290eb"><span data-lake-id="u14ec7f21" id="u14ec7f21">本题想得到的结果是“98，98”。但是成员变量的声明顺序是先</span><code data-lake-id="u472ff7f5" id="u472ff7f5"><span data-lake-id="ud7ed69ea" id="ud7ed69ea">m_i</span></code><span data-lake-id="uba5838b0" id="uba5838b0">，然后是</span><code data-lake-id="u459400a3" id="u459400a3"><span data-lake-id="u0a9c02e7" id="u0a9c02e7">m_j</span></code><span data-lake-id="u26bc7692" id="u26bc7692">；初始化列表的初始化顺序是根据成员变量的声明顺序来执行的，因此会先初始化</span><code data-lake-id="u417fc2de" id="u417fc2de"><span data-lake-id="u53716d30" id="u53716d30">m_i</span></code><span data-lake-id="u05b713d2" id="u05b713d2">，但此时</span><code data-lake-id="uf67df09b" id="uf67df09b"><span data-lake-id="ufd7a86b9" id="ufd7a86b9">m_j</span></code><span data-lake-id="u783ac9f3" id="u783ac9f3">还未初始化，</span><code data-lake-id="u339427b5" id="u339427b5"><span data-lake-id="u8e874420" id="u8e874420">m_i</span></code><span data-lake-id="u8a09860f" id="u8a09860f">会被赋予一个随机值。改变成员变量的声明顺序可以得到预想的结果。</span></p><h3 data-lake-id="c140E" id="c140E"><span data-lake-id="u2db0aa31" id="u2db0aa31">题目8：变量值</span></h3><h4 data-lake-id="Efq2G" id="Efq2G"><span data-lake-id="u869ede23" id="u869ede23">代码</span></h4><pre class="codeblock" data-lang="cpp"><code>void main() 
+{
+    int x = 9999;
+    int countx = 0;
+    while(x){
+        x = x &amp; (x-1);
+        countx++;
+    }
+    cout &lt;&lt; countx &lt;&lt; endl;
+}</code></pre><h4 data-lake-id="RwVP4" id="RwVP4"><span data-lake-id="u63f890a3" id="u63f890a3">答案</span></h4><p data-lake-id="u21e578d8" id="u21e578d8"><code data-lake-id="u3934290a" id="u3934290a"><span data-lake-id="u91aca860" id="u91aca860">8</span></code></p><h4 data-lake-id="oJUHo" id="oJUHo"><span data-lake-id="u2f681854" id="u2f681854">解析</span></h4><p data-lake-id="ueed24caf" id="ueed24caf"><span data-lake-id="ucef56055" id="ucef56055">这尼玛还考这种？位运算</span></p><p data-lake-id="u0f410ccf" id="u0f410ccf"><code data-lake-id="uede402a9" id="uede402a9"><span data-lake-id="u3017a293" id="u3017a293">countx</span></code><span data-lake-id="ub4c40756" id="ub4c40756">统计的是把</span><code data-lake-id="ub7c82670" id="ub7c82670"><span data-lake-id="ub8283b47" id="ub8283b47">x</span></code><span data-lake-id="u0be2e76c" id="u0be2e76c">转化为二进制之后包含1的个数。</span></p><hr><h2 data-lake-id="ixxpM" id="ixxpM"><span data-lake-id="u6c3b9c85" id="u6c3b9c85">第三大题：设计题</span></h2><p data-lake-id="ua24bd29f" id="ua24bd29f"><span data-lake-id="u092fdfdc" id="u092fdfdc">描述一个场景，要求给出设计类图。（可套用所学设计模式：工厂、迭代器；也可选择未学过的模式，批卷时根据设计优良程度给分）</span></p><blockquote data-lake-id="ufb34cc5f" id="ufb34cc5f"><p data-lake-id="u2e3294d5" id="u2e3294d5"><span data-lake-id="u9b73a22c" id="u9b73a22c">说明：目前第三大题极有可能已经变成了编程题</span></p></blockquote></div>
+        <nav class="pager" aria-label="文档翻页"><a class="prev" href="%E5%A4%8D%E4%B9%A0%E9%A2%98%E9%9B%862.html"><span class="dir">上一篇</span><span class="ttl">复习题集2</span></a><a class="next" href="%E7%BC%96%E7%A8%8B%E9%A2%98.html"><span class="dir">下一篇</span><span class="ttl">编程题</span></a></nav>
+      </article>
+    </main>
+  </div>
+  <script>
+(function(){
+  var bar=document.getElementById('readingProgress');
+  function updateProgress(){
+    if(!bar) return;
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0?Math.min(100,h.scrollTop/max*100):0)+'%';
+  }
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  updateProgress();
+
+  var btn=document.getElementById('menuBtn');
+  var sidebar=document.getElementById('sidebar');
+  var mask=document.getElementById('sidebarMask');
+  function closeMenu(){ if(sidebar) sidebar.classList.remove('open'); if(mask) mask.classList.remove('show'); }
+  if(btn && sidebar && mask){
+    btn.addEventListener('click',function(){
+      sidebar.classList.toggle('open');
+      mask.classList.toggle('show');
+    });
+    mask.addEventListener('click',closeMenu);
+  }
+
+  document.querySelectorAll('.nav-caret').forEach(function(caret){
+    caret.addEventListener('click',function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      var item=caret.closest('.nav-doc');
+      if(item) item.classList.toggle('collapsed');
+    });
+  });
+
+  var search=document.getElementById('tocSearch');
+  if(search){
+    search.addEventListener('input',function(){
+      var q=search.value.trim().toLowerCase();
+      document.querySelectorAll('#toc .nav-doc').forEach(function(item){
+        if(!q){
+          item.style.display='';
+          item.classList.remove('collapsed');
+          return;
+        }
+        var own=item.querySelector(':scope > .nav-row .nav-label');
+        var ownText=own ? own.textContent.toLowerCase() : '';
+        var descendantMatch=Array.from(item.querySelectorAll('.nav-label')).some(function(label){
+          return label.textContent.toLowerCase().indexOf(q)>=0;
+        });
+        var matched=ownText.indexOf(q)>=0 || descendantMatch;
+        item.style.display=matched ? '' : 'none';
+        if(matched) item.classList.remove('collapsed');
+      });
+      document.querySelectorAll('#toc .nav-section').forEach(function(section){
+        var visible=Array.from(section.querySelectorAll(':scope > .nav-list > .nav-doc')).some(function(item){
+          return item.style.display!=='none';
+        });
+        section.style.display=visible ? '' : 'none';
+      });
+    });
+  }
+
+  var active=document.querySelector('.nav-doc.active > .nav-row');
+  if(active && active.scrollIntoView){ active.scrollIntoView({block:'center'}); }
+})();
+</script>
+
+<script>
+/* polish-v2 script */
+(function(){
+  var bodies=document.querySelectorAll('.article-body');
+  if(!bodies.length) return;
+
+  // 1) drop empty spacer paragraphs
+  bodies.forEach(function(body){
+    Array.prototype.slice.call(body.children).forEach(function(el){
+      if(el.tagName!=='P') return;
+      var txt=(el.textContent||'').replace(/\s+/g,'');
+      if(txt) return;
+      if(el.querySelector('img,table,ul,ol,pre,iframe,video')) return;
+      el.remove();
+    });
+  });
+
+  // 2) code blocks: language label tweak + copy button
+  document.querySelectorAll('.article-body pre.codeblock').forEach(function(pre){
+    var lang=(pre.getAttribute('data-lang')||'').toLowerCase();
+    if(lang==='plain'||lang==='text') pre.setAttribute('data-lang','text');
+    if(pre.parentElement && pre.parentElement.classList.contains('code-wrap')) return;
+    var wrap=document.createElement('div');
+    wrap.className='code-wrap';
+    pre.parentNode.insertBefore(wrap,pre);
+    wrap.appendChild(pre);
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='copy-btn';
+    btn.textContent='复制';
+    btn.setAttribute('aria-label','复制代码');
+    btn.addEventListener('click',function(){
+      var codeEl=pre.querySelector('code')||pre;
+      var text=codeEl.textContent;
+      function done(){
+        btn.textContent='已复制 ✓';
+        btn.classList.add('copied');
+        setTimeout(function(){btn.textContent='复制';btn.classList.remove('copied');},1600);
+      }
+      function fallback(){
+        var ta=document.createElement('textarea');
+        ta.value=text;
+        ta.style.position='fixed';ta.style.opacity='0';
+        document.body.appendChild(ta);
+        ta.select();
+        try{ if(document.execCommand('copy')) done(); }catch(e){}
+        document.body.removeChild(ta);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done,fallback);
+      }else{
+        fallback();
+      }
+    });
+    wrap.appendChild(btn);
+  });
+
+  // 3) tables -> rounded scroll container
+  document.querySelectorAll('.article-body table').forEach(function(tbl){
+    if(tbl.parentElement && tbl.parentElement.classList.contains('table-wrap')) return;
+    var wrap=document.createElement('div');
+    wrap.className='table-wrap';
+    tbl.parentNode.insertBefore(wrap,tbl);
+    wrap.appendChild(tbl);
+  });
+
+  // 4) answer blockquotes (选择题复习)
+  document.querySelectorAll('.article-body blockquote').forEach(function(bq){
+    var t=(bq.textContent||'').replace(/\s+/g,'');
+    if(t.indexOf('正确答案')===0||t.indexOf('参考答案')===0){ bq.classList.add('answer-box'); }
+  });
+
+  // 5) back-to-top button
+  if(!document.querySelector('.back-top')){
+    var topBtn=document.createElement('button');
+    topBtn.type='button';
+    topBtn.className='back-top';
+    topBtn.title='回到顶部';
+    topBtn.setAttribute('aria-label','回到顶部');
+    topBtn.innerHTML='&uarr;';
+    document.body.appendChild(topBtn);
+    var toggleTop=function(){
+      var y=window.scrollY||document.documentElement.scrollTop||0;
+      topBtn.classList.toggle('show',y>520);
+    };
+    window.addEventListener('scroll',toggleTop,{passive:true});
+    toggleTop();
+    topBtn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+  }
+})();
+</script>
+</body>
+</html>
