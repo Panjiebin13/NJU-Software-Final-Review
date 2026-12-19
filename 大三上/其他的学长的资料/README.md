@@ -6,10 +6,10 @@
 
 | 课程 | 文件 | 大小 | 直接下载 |
 | --- | --- | --- | --- |
-| C++ 高级程序设计 | 【保研】C++高级程序设计.zip | 约 199 MB | [下载](https://github.com/Panjiebin13/NJU-Software-Final-Review/releases/download/seniors-materials/【保研】C++高级程序设计.zip) |
-| 人机交互系统 | 【保研】人机交互系统.zip | 约 820 MB | [下载](https://github.com/Panjiebin13/NJU-Software-Final-Review/releases/download/seniors-materials/【保研】人机交互系统.zip) |
+| C++ 高级程序设计 | 【保研】C++高级程序设计.zip（附件名 `Cpp-Advanced-Programming.zip`） | 约 199 MB | [下载](https://github.com/Panjiebin13/NJU-Software-Final-Review/releases/download/seniors-materials/Cpp-Advanced-Programming.zip) |
+| 人机交互系统 | 【保研】人机交互系统.zip（附件名 `HCI-Systems.zip`） | 约 820 MB | [下载](https://github.com/Panjiebin13/NJU-Software-Final-Review/releases/download/seniors-materials/HCI-Systems.zip) |
 
-> 如果直接点「直接下载」没反应，可以进上面的下载页手动选择附件。
+> 下载下来的压缩包里就是原始的两个文件夹（`【保研】C++高级程序设计/`、`【保研】人机交互系统/`）。GitHub 附件名只支持英文字符，所以附件文件名用了英文，附件标签仍保留中文原名。如果直接点「直接下载」没反应，可以进上面的下载页手动选择附件。
 
 ## 压缩包内容概览
 
